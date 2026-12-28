@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useData, withBase } from 'vitepress'
+import { useData } from 'vitepress'
+import { useLocale } from '../i18n'
 
 const { frontmatter, page } = useData()
-const isNote = computed(() => page.value.filePath?.startsWith('notes/') && page.value.filePath !== 'notes/index.md')
+const { lp, pick } = useLocale()
+const isNote = computed(() => /(^|\/)notes\/[^/]+\.md$/.test(page.value.filePath || '') && !page.value.filePath?.endsWith('notes/index.md'))
 const tags = computed(() => (Array.isArray(frontmatter.value.tags) ? frontmatter.value.tags : []))
 const dateStr = computed(() => {
   const d = frontmatter.value.date
@@ -15,7 +17,7 @@ const dateStr = computed(() => {
 
 <template>
   <div v-if="isNote" class="post-meta">
-    <a class="back-link if-mono" :href="withBase('/notes/')">← ALL NOTES / 返回笔记列表</a>
+    <a class="back-link if-mono" :href="lp('/notes/')">{{ pick('← 返回全部笔记', '← Back to all notes') }}</a>
     <div class="meta-row">
       <span v-if="dateStr" class="if-mono date-text">{{ dateStr }}</span>
       <span v-if="frontmatter.category" class="if-pill if-pill-green">{{ frontmatter.category }}</span>

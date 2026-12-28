@@ -1,83 +1,81 @@
 ---
-title: "Character Questionnaire from Gotham Writers' Workshop"
+title: "角色问卷：Gotham Writers’ Workshop 与普鲁斯特"
 date: 2025-10-09
 category: guide
 tags: ["character design","guide","reference","authoring"]
-description: "Gotham Writers’ Workshop 与普鲁斯特角色问卷清单。"
+description: "Gotham Writers’ Workshop 角色问卷与普鲁斯特问卷的中文译注清单，用来为角色建立具体的血肉。"
 ---
 
-# Character Questionnaire
+# 角色问卷（Character Questionnaire）
 
-<https://www.writingclasses.com/toolbox/character-questionnaire>
+原文出处：<https://www.writingclasses.com/toolbox/character-questionnaire>
 
-Characters are the central element in any kind of storytelling. You can start the process right here on this page.
+角色是几乎所有叙事的核心。塑造角色这件事，不必等到动笔之后——现在就可以从这一页开始。
 
-One of the best ways to get to know your characters is to ask questions about them. Many writers do this as a kind of homework before they actually start writing a story. The more you know your characters, the fuller they will be. This might also make your story easier to write. The following questionnaires may be downloaded so you can work with the actual documents.
+了解角色最好的方法之一，就是不停地向他提问。很多作者会在正式写故事之前把这套问题当作“家庭作业”来做。你对角色了解得越多，他就越丰满；反过来，写起来也会顺畅得多。下面两组问卷都可以直接拿来当访谈提纲用（原文也提供可下载文档）。
 
-## Gotham Character Questionnaire
+## Gotham 角色问卷（Gotham Character Questionnaire）
 
-This questionnaire is found in **Gotham Writers Workshop**'s *Writing Fiction*.
+这套问卷出自 **Gotham Writers Workshop** 的教材 *Writing Fiction*。
 
-You might start with questions that address the basics about a character:
+你可以先从一些基础问题问起：
 
-- What is your character’s name? Does the character have a nickname?
-- What is your character’s hair color? Eye color?
-- What kind of distinguishing facial features does your character have?
-- Does your character have a birthmark? Where is it? What about scars? How did he get them?
-- Who are your character’s friends and family? Who does she surround herself with? Who are the people your character is closest to? Who does he wish he were closest to?
-- Where was your character born? Where has she lived since then? Where does she call home?
-- Where does your character go when he’s angry?
-- What is her biggest fear? Who has she told this to? Who would she never tell this to? Why?
-- Does she have a secret?
-- What makes your character laugh out loud?
-- When has your character been in love? Had a broken heart?
+- 你的角色叫什么名字？有没有绰号？
+- 头发和眼睛是什么颜色？
+- 脸上有什么辨识特征？
+- 身上有胎记吗？在哪里？疤痕呢？是怎么留下的？
+- 角色的朋友和亲人都有谁？他平时跟谁厮混在一起？谁跟他最亲近？他又希望跟谁更亲近一些？
+- 他在哪里出生？后来又住过哪些地方？他把哪里称为“家”？
+- 生气的时候，他会跑去哪里？
+- 他最大的恐惧是什么？跟谁说过？永远不可能告诉谁？为什么？
+- 他有秘密吗？
+- 什么会让他放声大笑？
+- 他什么时候谈过恋爱？什么时候心碎过？
 
-Then dig deeper by asking more unconventional questions:
+接着，往更深一层挖，问一些不那么常规的问题：
 
-- What is in your character’s refrigerator right now? On her bedroom floor? On her nightstand? In her garbage can?
-- Look at your character’s feet. Describe what you see there. Does he wear dress shoes, gym shoes, or none at all? Is he in socks that are ratty and full of holes? Or is he wearing a pair of blue and gold slippers knitted by his grandmother?
-- When your character thinks of her childhood kitchen, what smell does she associate with it? Sauerkraut? Oatmeal cookies? Paint? Why is that smell so resonant for her?
-- Your character is doing intense spring cleaning. What is easy for her to throw out? What is difficult for her to part with? Why?
-- It’s Saturday at noon. What is your character doing? Give details. If he’s eating breakfast, what exactly does he eat? If she’s stretching out in her backyard to sun, what kind of blanket or towel does she lie on?
-- What is one strong memory that has stuck with your character from childhood? Why is it so powerful and lasting?
-- Your character is getting ready for a night out. Where is she going? What does she wear? Who will she be with?
+- 此刻他的冰箱里有什么？卧室地板上有什么？床头柜上摆着什么？垃圾桶里又有什么？
+- 低头看看他的脚：穿着什么鞋——正装皮鞋、运动鞋，还是光着脚？袜子是松松垮垮带破洞的，还是祖母手织的蓝金配色毛线拖鞋？
+- 想起童年时的厨房，他会联想到哪种气味？酸菜？燕麦饼干？油漆？为什么偏偏是这种气味对他如此有分量？
+- 角色正在做一场彻底的春季大扫除。哪些东西他随手就能扔掉？哪些怎么也舍不得扔？为什么？
+- 现在是周六中午十二点，你的角色正在做什么？说具体点。如果他在吃早饭，到底吃的是什么？如果他正躺在后院晒太阳，身子底下垫的是什么样的毯子或浴巾？
+- 童年里有一段什么记忆一直牢牢跟着他？为什么这段记忆如此强烈、如此持久？
+- 角色正准备晚上出门。去哪儿？穿什么？跟谁一起？
 
+## 马塞尔·普鲁斯特角色问卷（Marcel Proust Character Questionnaire）
 
-## Marcel Proust Character Questionnaire
+这套问卷因法国作家马塞尔·普鲁斯特而流行开来。其中很多问题经常被媒体访谈引用——你不妨假装自己正在采访笔下的角色，让他亲口作答。
 
-This questionnaire was popularized by the French author Marcel Proust. These questions are frequently used in interviews so you may want to pretend you're interviewing your characters.
-
-- What do you consider your greatest achievement?
-- What is your idea of perfect happiness?
-- What is your current state of mind?
-- What is your favorite occupation?
-- What is your most treasured possession?
-- What or who is the greatest love of your life?
-- What is your favorite journey?
-- What is your most marked characteristic?
-- When and where were you the happiest?
-- What is it that you most dislike?
-- What is your greatest fear?
-- What is your greatest extravagance?
-- Which living person do you most despise?
-- What is your greatest regret?
-- Which talent would you most like to have?
-- Where would you like to live?
-- What do you regard as the lowest depth of misery?
-- What is the quality you most like in a man?
-- What is the quality you most like in a woman?
-- What is the trait you most deplore in yourself?
-- What is the trait you most deplore in others?
-- What do you most value in your friends?
-- Who is your favorite hero of fiction?
-- Whose are your heroes in real life?
-- Which living person do you most admire?
-- What do you consider the most overrated virtue?
-- On what occasions do you lie?
-- Which words or phrases do you most overuse?
-- If you could change one thing about yourself, what would it be?
-- What are your favorite names?
-- How would you like to die?
-- If you were to die and come back as a person or thing, what do you think it would be?
-- What is your motto?
-
+- 你认为自己最大的成就是什么？
+- 你心目中完美的幸福是什么样的？
+- 你现在的心境如何？
+- 你最喜欢的工作或行当是什么？
+- 你最珍视的财产是什么？
+- 你生命中最深的爱是什么，或者谁？
+- 你最喜欢的一趟旅程是？
+- 你最显著的性格特点是什么？
+- 你在什么时候、什么地方最幸福过？
+- 你最不喜欢的东西是什么？
+- 你最大的恐惧是什么？
+- 你最奢侈的一笔开销或行为是什么？
+- 在世的所有人里，你最鄙视谁？
+- 你最大的遗憾是什么？
+- 你最希望自己拥有哪项天赋？
+- 你想住在哪里？
+- 你认为人生的苦难深渊、最悲惨的处境是什么？
+- 你最欣赏男性身上的哪种品质？
+- 你最欣赏女性身上的哪种品质？
+- 你自己身上最痛恨的毛病是什么？
+- 别人身上最让你反感的是什么？
+- 你最看重朋友身上的哪一点？
+- 你最喜欢的文学英雄是谁？
+- 现实生活里你的英雄是谁？
+- 在世的人当中你最钦佩谁？
+- 你认为哪种美德被高估得最厉害？
+- 你在什么场合会说谎？
+- 你最常挂在嘴边的词语或口头禅是什么？
+- 如果能改变自身的一件事，你想改什么？
+- 你最喜欢哪些名字？
+- 你希望怎样死去？
+- 假如死后会转世成一个人或一件东西，你觉得自己会变成什么？
+- 你的座右铭是什么？

@@ -1,62 +1,61 @@
 ---
-title: "Notes: Patterns of Hypertext"
+title: "阅读笔记：超文本结构模式（Patterns of Hypertext）"
 date: 2025-07-22
 category: notes
 tags: ["patterns","hypertext","notes","structuralism"]
-description: "Mark Bernstein《Patterns of Hypertext》超文本结构模式阅读笔记。"
+description: "Mark Bernstein《Patterns of Hypertext》超文本结构模式中文阅读笔记，英文术语一并保留以便检索。"
 ---
 
-# Patterns of Hypertext
+# 超文本结构模式（Patterns of Hypertext）
 
-Link: [https://www.eastgate.com/patterns/Print.html](https://www.eastgate.com/patterns/Print.html)
+原文链接：[Patterns of Hypertext — Eastgate](https://www.eastgate.com/patterns/Print.html)
 
-Examples are drawn from published stand-alone hypertexts as well as from the Web. Some pattern examples are drawn from literary fiction.
+这篇阅读笔记整理自 Mark Bernstein 关于超文本结构模式的经典文章。文章里的例子既来自已经出版的独立超文本作品和万维网，也来自文学虚构作品。
 
-Nor does our interest in structural vocabulary necessarily imply a structuralist or post-structuralist stance; we need to describe phenomena, whatever our theoretical beliefs. Two patterns -- Tree and Sequence -- have been described many times in the hypertext literature. Both are useful, indeed indispensable, and can be found in almost any hypertext.
+Bernstein 特别强调：对结构词汇的兴趣，并不意味着作者持“结构主义”或“后结构主义”的理论立场——无论信奉哪派理论，我们都需要一套语言来描述眼前真实存在的结构现象。**树（Tree）**与**序列（Sequence）**这两种模式在超文本文献里已经被反复描述过，它们有用、不可或缺，几乎能在任何一部超文本里找到。除此之外，还有下面十种常见模式值得记住。
 
-## Cycle
+## Cycle（循环）
 
-- Cycle: the reader returns to a previously-visited node and eventually departs along a new path. Cycles create recurrence and so express the presence of structure.
-- Joyce's Cycle: the reader rejoins a previously-visited part of the hypertext and continues along a previously-traversed trajectory through one or more spaces before the cycle is broken.
-- Douglas's Cycle: the appearance of an unbroken cycle signals closure, the end of a section or the exhaustion of the hypertext.
-- Web Ring: a cycle that links entire hypertexts in a tour of a subject.
-- Contour: A contour is formed where cycles impinge on each other, allowing free movement within and between the paths defined by each cycle. Movement among the cycles of a contour is easy, and infrequent links allow more restricted movement from one contour to another.
+- **Cycle**：读者回到先前访问过的节点，随后沿一条新的路径离开。循环制造了“重现（recurrence）”，从而让结构的存在被感知到。
+- **Joyce's Cycle**：读者重新汇入超文本中先前访问过的段落，在穿过一个或多个空间时沿着曾经走过的轨迹继续行进，直到循环被打破。
+- **Douglas's Cycle**：一个完整闭合、没有中断的循环宣告了收束——意味着某个章节的结束，或这部超文本的穷尽。
+- **Web Ring（环链）**：一种把多部完整超文本串成主题巡游的循环。
+- **Contour（轮廓）**：当多个循环彼此交叠挤压时便形成了轮廓。读者可以在每个循环定义的路径之内和之间自由移动；在轮廓内部，不同循环之间往来很容易，而稀疏的跨链则让从一个轮廓进入另一个轮廓受到一定限制。
 
-## Counterpoint
+## Counterpoint（对位）
 
-Counterpoint often gives a clear sense of structure, a resonance of call and response reminiscent at once of liturgy and of casual dialogue.
+对位往往能带来清晰的结构感——一种呼应与应答的共鸣，既像礼拜仪式里的启应，也像日常对话里的你一言我一语。
 
-## MirrorWorld
+## MirrorWorld（镜像世界）
 
-To retain coherence, writers of both texts and hypertexts frequently adhere to a single voice and point of view. Mirrorworlds provide a parallel or intertextual narrative that adopts a different voice or contrasting perspective. The Mirrorworld echoes a central theme or exposition, either amplifying it or elaborating it in ways impractical within the main thread.
+为了维持连贯性，传统文本与超文本作者都常常坚持单一叙述声音与视点。镜像世界则提供了一条平行的、或互文的叙事线，采用不同的声音或反差鲜明的视角。它呼应中心主题或正文的陈述：或者放大它，或者用主线里不便展开的方式把它补充得更丰厚。
 
-## Tangle
+## Tangle（缠结）
 
-The Tangle confronts the reader with a variety of links without providing sufficient clues to guide the reader's choice. Tangles can be used purely for their value as intellectual amusement, but also appear in more serious roles. In particular, tangles can help intentionally disorient readers in order to make them more receptive to a new argument or an unexpected conclusion.
+缠结让读者面对一大堆链接，却不提供足够的线索来引导选择。缠结可以纯粹为了智力上的趣味而存在，也可以在严肃作品里承担重要任务：尤其在刻意让读者迷失方向时，它能软化读者的预设，使他们更愿意接受接下来的新论点或出人意料的结论。
 
-## Sieve
+## Sieve（筛子）
 
-Sieves sort readers through one or more layers of choice in order to direct them to sections or episodes. Sieves are often trees, but may be multitrees, DAGs, or nearly-hierarchical graphs; different topologies may all serve the same rhetorical function.
+筛子通过一层或多层选择把读者“筛”进不同的段落或情节片段。筛子通常是树，但也可以是多叉树、有向无环图（DAG）或接近层级的图——拓扑形状可以千差万别，承担的修辞功能却一样。
 
-## Montage
+## Montage（蒙太奇）
 
-In Montage, several distinct writing spaces appear simultaneously, reinforcing each other while retaining their separate identities. Montage is most frequently effected through superimposed windows which establish connections across the boundaries of explicit nodes and links.
+在蒙太奇中，几个彼此独立的写作空间同时出现，各自保留自身身份的同时又互相加强。最常见的实现方式是叠置的窗口——它们跨越了显式节点与链接的边界，建立起空间之间的联系。
 
-## Neighborhood
+## Neighborhood（邻近域）
 
-establishes an association among nodes through proximity, shared ornament, or common navigational landmarks. Unvarying thumbtabs, a navigation bar, or a miniature site map can all inform readers that the lexia in which they appear are "close" in some planned way.
+通过空间上的接近、共享的装饰元素或共同的导航地标，在节点之间建立起一种关联。一成不变的标签页（thumbtabs）、一条导航栏，或一张微缩站点地图，都能让读者意识到：自己所处的这些词块（lexia）在某个规划好的意义上彼此“很近”。
 
-## Split/Join
+## Split/Join（分合）
 
-The Split/Join pattern knits two or more sequences together. Split/Join is indispensable to interactive narratives in which the reader's intervention changes the course of events. If each decision changes everything that happens subsequently, authors cannot allow the reader to make many decisions while keeping the work within manageable bounds
+分合模式把两条或多条叙事序列编织在一起。在读者干预会改变事件进程的交互叙事里，分合不可或缺。如果每一个决定都会改写后续发生的一切，那么为了把作品体量控制在可承受范围内，作者就不可能允许读者做太多决定——分合结构让路径能分岔、也能重新汇合。
 
-## Missling Link
+## Missing Link（断链 / 缺失之链）
 
-Allusion, iteration, and ellipsis can all suggest a Missing Link. Structural irregularity, introduced in a context where regular structure has been established, presents an especially powerful Missing Link, for a place to which we cannot navigate may seem, by its inaccessibility, uniquely attractive.
+暗示、重复与省略都能指向一个 Missing Link。在已经建立起规整结构的环境里故意制造结构性反常，尤其能形成有力的“断链”：一个我们无法导航抵达的地方，恰恰可能因为无法抵达而显得格外诱人。
 
-## Navigational Feint
+## Navigational Feint（导航佯攻）
 
-The Feint establishes the existence of a navigational opportunity that is not meant to be followed immediately; instead, the Feint informs the reader of possibilities that may be pursued in the future. By revealing navigational opportunities even where they may not be immediately pursued, a hypertext writer conveys valuable information about the scope of the hypertext or about the organization of the ideas that underlie it.
+佯攻让读者意识到存在某个导航机会，但眼下并不打算让读者马上顺着它走；相反，它向读者透露了将来可以去追寻的可能性。即便某些机会暂时无法立即追踪，超文本作者通过透露这些导航可能性，依然向读者传递了关于作品边界或底层观念组织方式的宝贵信息。
 
-In narrative, navigational feints can establish spatial and temporal relationships without interrupting the narrative strand. By establishing a conventional link type -- for example, an icon denoting "link to a simultaneous event occurring elsewhere" -- a narrator can clarify and interconnect disparate events without interrupting the topic under discussion.
-
+在叙事中，导航佯攻还能在不打断当前叙事线的前提下，建立起空间与时间关系。比如约定一种固定的链接类型——用一个图标表示“链向同时发生在别处的另一件事”——叙述者就能在不打断眼下话题的情况下，把看似分散的事件厘清并互相勾连起来。

@@ -1,65 +1,67 @@
 ---
-title: "Notes: Vladimir Propp's Narrative Structure"
+title: "阅读笔记：普罗普的叙事结构"
 date: 2025-07-21
 category: notes
 tags: ["narration","theory","notes","structuralism"]
-description: "普罗普的 31 个叙事功能与 7 种角色行动范围笔记。"
+description: "普罗普《民间故事形态学》的 31 个叙事功能与 7 种角色行动范围中文整理，兼论组合顺序与聚合结构。"
 ---
 
-# Vladimir Propp's Narrative Structure
+# 普罗普的叙事结构（Vladimir Propp's Narrative Structure）
 
-From [Wikipedia: Vladimir Propp](https://en.wikipedia.org/wiki/Vladimir_Propp#Functions)
+本文整理自弗拉基米尔·普罗普（Vladimir Propp）关于俄罗斯民间故事形态的研究笔记。结合中文写作与交互叙事（IF）分支设计重读一遍，最能看出它的价值：普罗普不是在数“情节模板”，而是在找**故事动作之间的先后约束**。
 
-According to Propp, based on his analysis of 100 folktales from the corpus of **Alexander Fyodorovich Afanasyev**, there are 31 basic structural elements (or "functions") that typically occur within **Russian fairy tales**. He identifies these 31 functions as typical of all fairy tales, or wonder tales (skazka), in **Russian folklore**. These functions occur in a specific, ascending order (1-31, although not inclusive of all functions within any tale) within each story. This type of structural analysis of folklore is referred to as "**syntagmatic**". This focus on the events of a story and the order in which they occur is in contrast to another form of analysis, the "**paradigmatic**" which is more typical of **Lévi-Strauss**'s [structuralist theory of mythology](https://en.wikipedia.org/wiki/Structuralist_theory_of_mythology). Lévi-Strauss sought to uncover a narrative's underlying pattern, regardless of the linear, superficial syntagm, and his structure is usually rendered as a binary oppositional structure. For paradigmatic analysis, the syntagm, or the linear structural arrangement of narratives, is irrelevant to their underlying meaning.
+普罗普基于对阿法纳西耶夫（Alexander Afanasyev）故事集中 100 个童话的分析，提出俄罗斯神奇故事（wonder tales / *skazka*）通常由 **31 种基本结构单元（即“叙事功能”）** 中的若干种组成。这些功能在每个故事里按**固定的先后顺序**出现（编号 1–31，并不要求一个故事用完所有功能）。这种着眼于事件事时序组合的分析被称为**组合式（syntagmatic）分析**。
 
-## Functions
+与之相对的是列维-斯特劳斯（Lévi-Strauss）神话结构主义理论所代表的**聚合式（paradigmatic）分析**：后者更关心叙事背后的深层对立模式（二元对立结构），不太在意表层事件按什么线性顺序排列——对聚合分析来说，具体的故事排列只是外壳，底层意义才重要。
 
-After the initial situation is depicted, any wonder tale will be composed of a selection of the following 31 functions, in a fixed, consecutive order:
+## 三十一个叙事功能（Functions）
 
-1. **Absentation** – A member of **the hero**'s community or family leaves the security of the home environment. This may be **the hero** themself, or some other relation that **the hero** must later rescue. This division of the cohesive family injects initial tension into the storyline. This may serve as **the hero**'s introduction, typically portraying them as an ordinary person.
-2. **Interdiction** – A forbidding edict or command is passed upon **the hero** ('don't go there', 'don't do this'). **The hero** is warned against some action.
-3. **Violation of interdiction** – The prior rule is violated. Therefore, **the hero** did not listen to the command or forbidding edict. Whether committed by **the Hero** by accident or temper, a third party or a foe, this generally leads to negative consequences. **The villain** enters the story via this event, although not necessarily confronting **the hero**. They may be a lurking and manipulative presence, or might act against **the hero**'s family in his absence.
-4. **Reconnaissance** – **The villain** makes an effort to attain knowledge needed to fulfill their plot. Disguises are often invoked as **the villain** actively probes for information, perhaps for a valuable item or to abduct someone. They may speak with a family member who innocently divulges a crucial insight. **The villain** may also seek out **the hero** in their reconnaissance, perhaps to gauge their strengths in response to learning of their special nature.
-5. **Delivery** – **The villain** succeeds at recon and gains a lead on their intended victim. A map is often involved in some level of the event.
-6. **Trickery** – **The villain** attempts to deceive the victim to acquire something valuable. They press further, aiming to con the protagonists and earn their trust. Sometimes **the villain** makes little or no deception and instead ransoms one valuable thing for another.
-7. **Complicity** – The victim is fooled or forced to concede and unwittingly or unwillingly helps **the villain**, who is now free to access somewhere previously off-limits, like the privacy of **the hero**'s home or a treasure vault, acting without restraint in their ploy.
-8. **Villainy or lacking** – **The villain** harms a family member, including but not limited to abduction, theft, spoiling crops, plundering, banishment or expulsion of one or more protagonists, murder, threatening a forced marriage, inflicting nightly torments and so on. Simultaneously or alternatively, a protagonist finds they desire or require something lacking from the home environment (potion, artifact, etc.). **The villain** may still be indirectly involved, perhaps fooling the family member into believing they need such an item.
-9. **Mediation** – One or more of the negative factors covered above comes to the attention of **the Hero**, who uncovers the deceit/perceives the lacking/learns of the villainous acts that have transpired.
-10. **Beginning counteraction** – **The hero** considers ways to resolve the issues, by seeking a needed magical item, rescuing those who are captured or otherwise thwarting **the villain**. This is a defining moment for **the hero**, one that shapes their further actions and marks the point when they begin to fit their noble mantle.
-11. **Departure** – **The hero** leaves the home environment, this time with a sense of purpose. Here begins their adventure.
-12. **First function of the donor** – **The hero** encounters a **magical agent** or **helper** (**donor**) on their path, and is tested in some manner through interrogation, combat, puzzles or more.
-13. **Hero's reaction** – **The hero** responds to the actions of their future **donor**; perhaps withstanding the rigours of a test and/or failing in some manner, freeing a captive, reconciles disputing parties or otherwise performing good services. This may also be the first time **the hero** comes to understand **the villain**'s skills and powers, and uses them for good.
-14. **Receipt of a magical agent** – **The hero** acquires use of a **magical agent** as a consequence of their good actions. This may be a directly acquired item, something located after navigating a tough environment, a good purchased or bartered with a hard-earned resource or fashioned from parts and ingredients prepared by **the hero**, spontaneously summoned from another world, a magical food that is consumed, or even the earned loyalty and aid of another.
-15. **Guidance** – **The hero** is transferred, delivered or somehow led to a vital location, perhaps related to one of the above functions such as the home of **the donor** or the location of the **magical agent** or its parts, or to **the villain**.
-16. **Struggle** – **The hero** and **villain** meet and engage in conflict directly, either in battle or some nature of contest.
-17. **Branding** – **The hero** is marked in some manner, perhaps receiving a distinctive scar or granted a cosmetic item like a ring or scarf.
-18. **Victory** – **The villain** is defeated by **the hero** – killed in combat, outperformed in a contest, struck when vulnerable, banished, and so on.
-19. **Liquidation** – The earlier misfortunes or issues of the story are resolved; objects of search are distributed, spells broken, captives freed.
-20. **Return** – **The hero** travels back to their home.
-21. **Pursuit** – **The hero** is pursued by some threatening adversary, who perhaps seek to capture or eat them.
-22. **Rescue** – **The hero** is saved from a chase. Something may act as an obstacle to delay the pursuer, or **the hero** may find or be shown a way to hide, up to and including transformation unrecognisably. **The hero**'s life may be saved by another.
-23. **Unrecognized arrival** – **The hero** arrives, whether in a location along their journey or in their destination, and is unrecognised or unacknowledged.
-24. **Unfounded claims** – A **false hero** presents unfounded claims or performs some other form of deceit. This may be **the villain**, one of **the villain**'s underlings or an unrelated party. It may even be some form of future **donor** for **the hero**, once they've faced their actions.
-25. **Difficult task** – A trial is proposed to **the hero** – riddles, test of strength or endurance, acrobatics and other ordeals.
-26. **Solution** – **The hero** accomplishes a difficult task.
-27. **Recognition** – **The hero** is given due recognition – usually by means of their prior branding.
-28. **Exposure** – **The false hero** and/or **villain** is exposed to all and sundry.
-29. **Transfiguration** – **The hero** gains a new appearance. This may reflect aging and/or the benefits of labour and health, or it may constitute a magical remembering after a limb or digit was lost (as a part of the branding or from failing a trial). Regardless, it serves to improve their looks.
-30. **Punishment** – **The villain** suffers the consequences of their actions, perhaps at the hands of **the hero**, the avenged victims, or as a direct result of their own ploy.
-31. **Wedding** – **The hero** marries and is rewarded or promoted by the family or community, typically ascending to a throne.
+初始情境交代完毕后，一则神奇故事通常会从以下 31 个功能中选取一部分，并按相对固定的连续顺序展开：
 
-Some of these functions may be inverted, such as **the hero** receives an artifact of power whilst still at home, thus fulfilling **the donor** function early. Typically such functions are negated twice, so that it must be repeated three times in Western cultures.
+1. **不在场（Absentation）**：英雄社群或家庭中的一位成员离开安全的居所。这个人可以是英雄本人，也可以是后来需要英雄营救的亲属。家庭共同体的破裂给故事注入了最初的张力，也常常是引出英雄登场的方式——起初他被塑造成一个普通人。
+2. **禁令（Interdiction）**：一条禁止性的告诫或命令加在英雄身上（“别去那儿”“别做这件事”）。英雄被明确警告不得做某事。
+3. **违禁（Violation of interdiction）**：先前的禁令被打破了，也就是说英雄没有听从告诫。无论出于无心、意气，还是由第三方或敌人蓄意促成，违禁通常会带来负面后果。反派往往正是借这一事件进入故事，但未必立刻与英雄正面交锋——他可能潜伏幕后操纵，或者在英雄离家时对他的家人下手。
+4. **侦察（Reconnaissance）**：反派试图获取实施阴谋所需的情报。他经常乔装打扮，主动探听消息（比如某件宝物下落，或打听要绑架的人）。他可能与不知情的家人交谈，对方无意间泄露了关键线索；反派也可能直接打探英雄本人，试探其实力或特殊来历。
+5. **交付（Delivery）**：反派的侦察得手，拿到了指向目标受害者的线索。这一步里常常会涉及地图或方位信息。
+6. **哄骗（Trickery）**：反派企图欺骗受害者，以夺取有价值之物。反派进一步施展诡计，哄骗主角并博取信任；有时几乎不加掩饰，干脆用一物勒索另一物。
+7. **共谋（Complicity）**：受害者上当受骗，或被迫妥协，在不知不觉或违背本意的情况下帮助了反派——让反派得以进入原本无法染指之地（比如英雄家中的私密处所或宝库），从而肆无忌惮地施展阴谋。
+8. **加害或匮乏（Villainy or lacking）**：反派伤害某个家庭成员——掳掠、偷盗、毁坏庄稼、抢劫、驱逐主角、谋杀、逼婚、夜夜折磨等等，不一而足。与此同时或作为替代，主角意识到自己渴望或急需家中缺少的某样东西（药水、神器等）。反派仍可能间接插手，例如哄骗家属相信他们非那件东西不可。
+9. **调停/中介（Mediation）**：上述负面因素之一传到英雄耳中——他识破骗局、觉察匮乏，或得知已经发生的恶行。
+10. **开始反击（Beginning counteraction）**：英雄思考解决问题的办法：寻找必需的神器、营救被俘者，或以其他方式挫败反派。这是英雄的决定性时刻，塑造了他接下来的行动，标志着他开始担负起属于自己的使命与身份。
+11. **出发（Departure）**：英雄带着明确目的离开家园，他的冒险从此正式开始。
+12. **施予者的第一个功能（First function of the donor）**：英雄在路上遇到一位魔法使者或帮手（施予者 / donor），并以盘问、搏斗、解谜等方式受到考验。
+13. **英雄的反应（Hero's reaction）**：英雄回应未来施予者的行为——也许经受住了严苛的考验（也可能在某方面失手），解救了俘虏、调解了争执，或以其他方式行善。这也可能是英雄第一次见识反派的手段与力量，并学会为善所用。
+14. **获得魔法媒介（Receipt of a magical agent）**：英雄因自己的善行而获得一件魔法媒介的使用权。它可能是直接赠予的实物、穿越艰险环境后寻得之物、用辛苦换来的资源购买或交换所得、用自备的材料打造而成、从另一个世界自发召唤而来、被吃下肚的神奇食物，甚至是他人赢来的忠诚与援助。
+15. **引导/转移（Guidance）**：英雄被转移、护送或以某种方式带到关键地点——可能通向上述环节（如施予者的住所、魔法媒介或其部件所在之处），也可能直接指向反派。
+16. **搏斗（Struggle）**：英雄与反派正面相遇并直接交锋，形式可以是战斗，也可以是某种比试。
+17. **印记/标记（Branding）**：英雄被赋予某种标记——可能是一道醒目的伤疤，也可能是一件戒指、围巾之类的饰物。
+18. **胜利（Victory）**：反派被英雄击败——在战斗中被杀、在比试中落败、虚弱时遭到攻击、遭到驱逐，等等。
+19. **清算/解除（Liquidation）**：先前的不幸与问题得到解决：寻物得以分配、咒语被打破、俘虏获释。
+20. **归来（Return）**：英雄启程返回故乡。
+21. **追捕（Pursuit）**：英雄遭到某个危险敌人的追赶，对方企图抓回或吃掉他。
+22. **获救（Rescue）**：英雄在追逐中获救——某种障碍延缓了追兵，或者英雄找到（或被人指点）了藏身处，甚至变成他人认不出的模样。他的性命也可能被他人救下。
+23. **不被承认的抵达（Unrecognized arrival）**：英雄抵达旅途某地或最终目的地，却没有被认出或得到承认。
+24. **无根据的冒领（Unfounded claims）**：一个**假英雄**提出毫无依据的功劳主张，或施展其他欺骗手段。假英雄可能是反派本人、反派的爪牙或无关第三方，也可能是后来才接受考验的潜在施予者。
+25. **艰巨任务（Difficult task）**：一道试炼摆在英雄面前——谜语、力量或耐力考验、身手与杂耍，或其他种种磨难。
+26. **解答/完成（Solution）**：英雄完成了这项艰巨任务。
+27. **承认（Recognition）**：英雄得到了应有的承认——通常正是凭着他先前获得的印记或标记。
+28. **揭露（Exposure）**：假英雄与（或）反派在众人面前被揭穿。
+29. **变形/改观（Transfiguration）**：英雄获得新的外貌。这可能体现年龄增长或劳作与健康带来的变化，也可能是断指重生后的神奇复原（作为印记的延续或考验失败的补偿）。无论如何，他的形貌焕然一新。
+30. **惩罚（Punishment）**：反派为自己的所作所为付出代价——死在英雄、复仇的受害者或自己的阴谋反噬之手。
+31. **婚礼（Wedding）**：英雄成婚，并受到家族或社群的奖赏或擢升——通常意味着登上王位。
 
-## Characters
+其中一些功能可以倒装出现，比如英雄还在家里就已经拿到了力量神器，等于提前完成了施予者的功能。在西欧童话传统里，这类倒装功能常被“否定两次、再三重现”，即以三次重复来建立节奏。
 
-Propp also concludes that all the characters in tales can be resolved into seven abstract character functions:
+## 人物：七种角色行动范围（Characters）
 
-1. **The villain** – an evil character that creates struggles for **the hero**.
-2. **The dispatcher** – any character who illustrates the need for **the hero**'s quest and sends **the hero** off. This often overlaps with **the princess**'s father.
-3. **The helper** – a typically magical entity that comes to help **the hero** in their quest.
-4. **The princess or prize**, and often her father – **the hero** deserves her throughout the story but is unable to marry her as a consequence of some evil or injustice, perhaps the work of **the villain**. **The hero**'s journey is often ended when he marries **the princess**, which constitutes **the villain**'s defeat.
-5. **The donor** – a character that prepares **the hero** or gives **the hero** some magical object, sometimes after testing them.
-6. **The hero** – the character who reacts to **the dispatcher** and **donor** characters, thwarts **the villain**, resolves any lacking or wronghoods and weds **the princess**.
-7. **The false hero** – a Miles Gloriosus figure who takes credit for **the hero**'s actions or tries to marry **the princess**.
+普罗普还提出：故事中所有的人物角色，都可以归约到 **7 种抽象的行动范围（角色功能）**：
 
-These roles can sometimes be distributed among various characters, as **the hero** kills **the villain** dragon, and the dragon's sisters take on the villainous role of chasing him. Conversely, one character can engage in acts as more than one role, as a father can send his son on the quest and give him a sword, acting as both **dispatcher** and **donor**.
+1. **反派（The villain）**：制造冲突、给英雄制造磨难的对立角色。
+2. **派遣者（The dispatcher）**：向英雄点明出征必要性的角色，负责把英雄送上路。经常与公主的父亲重合。
+3. **帮助者（The helper）**：通常是带有魔法属性的存在，在英雄的旅途中前来相助。
+4. **公主或奖赏，以及她的父亲（The princess or prize, and often her father）**：英雄在故事里配得上她，却因某种邪恶或不公（也许出自反派之手）而无法与她结合。英雄之旅常以迎娶公主作结，这也同时构成了反派的失败。
+5. **施予者（The donor）**：为英雄做行前准备或赠予魔法之物的角色，赠予之前常常会先考验英雄。
+6. **英雄（The hero）**：回应派遣者与施予者、挫败反派、消除匮乏与不公，并最终迎娶公主的人。
+7. **假英雄（The false hero）**：罗马喜剧里的“吹牛军人”（*Miles Gloriosus*）式人物——把英雄的功劳据为己有，或者妄图娶走公主。
+
+这些角色功能有时会被分摊给不同人物：比如英雄杀死作恶的巨龙之后，龙的女眷们接力扮演追捕他的反派角色。反过来，同一个人物也可以同时承担不止一种行动范围：父亲送儿子踏上征途并赠给他一把剑，就同时扮演了**派遣者**与**施予者**两种角色。

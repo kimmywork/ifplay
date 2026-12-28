@@ -44,6 +44,17 @@ npm run docs:preview  # 预览生产构建产物
 
 > 构建输出目录为根目录下的 `.vitepress/dist`；公共目录在 `.vitepress/config.mts` 的 `vite.publicDir` 中指定为仓库根下的 `public/`（注意 VitePress 2 alpha 读取的是 `vite.publicDir`，相对 `srcDir` 解析，因此建议传绝对路径）。
 
+## 多语言（VitePress 原生 locales）
+
+站点按 VitePress 原生多语言机制组织：
+
+- **中文（默认 root 语言）**：页面位于 `src/` 根下，访问路径不带前缀（如 `/games/`、`/notes/patterns-of-hypertext.html`）。
+- **English（`en`）**：页面位于 `src/en/` 下，路径自动带 `/en` 前缀（如 `/en/games/`、`/en/notes/patterns-of-hypertext.html`）。
+- 配置在 `.vitepress/config.mts` 的 `locales.root` 与 `locales.en` 中（各自的导航、侧边栏、页脚、目录与内置按钮文案都分开配置）。默认主题会自动渲染语言下拉切换，并保持当前对应页面与查询参数（`/play/?game=zork1` ↔ `/en/play/?game=zork1`）。
+- **静态资源不分语言**：`public/` 下的游戏文件、PDF 手册、解释器与地图工具始终只有一份，URL 保持原样。
+- 自定义 Vue 组件使用 `.vitepress/theme/i18n.ts` 里的 `useLocale()`：`pick(中文文案, 'English text')` 选择界面文案；`lp('/games/')` 生成带当前语言前缀的页面链接（仅用于站内页面，静态资源请继续用 `withBase(...)`）。
+- 新增页面时记得在 `src/` 与 `src/en/` 各建一份同名 `.md` 入口文件（保证切换语言时对应页存在）；新增笔记时在 `src/notes/<slug>.md` 写中文、在 `src/en/notes/<slug>.md` 写英文，并在 `src/data/notes.ts` 的 `ZH_TEXT` / `EN_TEXT` 中各补一条标题与摘要。
+
 ## 添加内容
 
 ### 添加一部游戏
@@ -70,7 +81,7 @@ npm run docs:preview  # 预览生产构建产物
    ---
    ```
 
-2. 在 `src/data/notes.ts` 与 `.vitepress/config.mts` 的侧边栏中补充对应条目（正文页路径为 `/notes/<slug>.html`）。
+2. 英文版放在 `src/en/notes/<slug>.md`，并在 `src/data/notes.ts`（`ZH_TEXT` / `EN_TEXT`）以及 `.vitepress/config.mts` 对应语言的 `sidebar` 中补充条目（中文路径 `/notes/<slug>.html`，英文路径 `/en/notes/<slug>.html`）。
 3. 尚未写完的草稿请放在 `_drafts/`（不会被构建到线上）。
 
 ### 修改游戏库 / 手册 / 外链
