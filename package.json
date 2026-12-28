@@ -12,6 +12,12 @@
     "docs:preview": "vitepress preview"
   },
   "devDependencies": {
-    "vitepress": "^2.0.0-alpha.21"
+    "vitepress": "^2.0.0-alpha.21",
+    "vitepress-plugin-og": "^0.0.5"
+  },
+  "overrides": {
+    "vitepress-plugin-og": {
+      "vitepress": "$vitepress"
+    }
   }
 }

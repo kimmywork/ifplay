@@ -90,6 +90,15 @@ npm run docs:preview  # 预览生产构建产物
 - 创作手册与在线工具：`src/data/guides.ts`
 - 外链收藏与 Roguelike：`src/data/resources.ts`（最初由旧版 `README.md` 解析生成）
 
+## OG 社交分享卡片
+
+每个页面（除 `404`）都会通过 [`vitepress-plugin-og`](https://www.npmjs.com/package/vitepress-plugin-og) 自动生成 1200×630 的分享预览图，并注入 `og:image`、`twitter:card` 以及 `og:title` / `og:description` / `og:url` 等元数据。
+
+- **模板**：`.vitepress/og-template.svg`（支持 `{{line1}}`、`{{line2}}`、`{{line3}}` 三个标题行占位符）。
+- **适配封装**：`.vitepress/og.ts` 负责标题中英文混排断行（避免插件默认正则吞字）、把插件固定写到 `src/public/og/` 的图片搬运到构建产物 `dist/og/` 并清理临时目录，以及补齐标准 Open Graph 元数据。
+- **字体依赖**：`sharp` 按运行环境系统字体渲染 SVG 文本；CI（`.github/workflows/deploy.yml`）已安装 `fonts-noto-cjk` 保证中文标题不乱码。
+- 本地直接运行 `npm run docs:build` 即可在 `.vitepress/dist/og/` 预览所有生成的卡片。
+
 ## 部署说明
 
 推送到 `master` 分支（或在 Actions 页面手动触发 **Deploy VitePress to GitHub Pages**）会自动：

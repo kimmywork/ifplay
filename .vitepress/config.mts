@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitepress'
 import { fileURLToPath } from 'node:url'
+import { applyOgImage, buildOgHead, finalizeOgAssets } from './og.ts'
 
 export default defineConfig({
   title: 'IFplay',
@@ -155,6 +156,15 @@ export default defineConfig({
         langMenuLabel: 'Language'
       }
     }
+  },
+  async transformPageData(pageData, context) {
+    await applyOgImage(pageData, context)
+  },
+  transformHead(ctx) {
+    return buildOgHead(ctx)
+  },
+  buildEnd(siteConfig) {
+    finalizeOgAssets(siteConfig)
   },
   vite: {
     publicDir: fileURLToPath(new URL('../public', import.meta.url)),
