@@ -1,0 +1,5 @@
+Parchment single-file build 2026-08-23
+Source: https://github.com/curiousdannii/parchment/releases/tag/2026.8.23
+Project: https://github.com/curiousdannii/parchment
+Parchment is released under MIT and BSD licenses, bundling Bocfel, Glulxe, and other open-source IF interpreters.
+Local patch: play_in_iframe enabled so stories can run inside an iframe on /play/.

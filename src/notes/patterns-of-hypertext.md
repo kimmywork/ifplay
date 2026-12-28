@@ -1,18 +1,14 @@
 ---
-layout: post
 title: "Notes: Patterns of Hypertext"
-tags:
-    - patterns
-    - hypertext
-    - notes
-    - structuralism
-categories:
-    - notes
+date: 2025-07-22
+category: notes
+tags: ["patterns","hypertext","notes","structuralism"]
+description: "Mark Bernstein《Patterns of Hypertext》超文本结构模式阅读笔记。"
 ---
 
 # Patterns of Hypertext
 
-Link: https://www.eastgate.com/patterns/Print.html
+Link: [https://www.eastgate.com/patterns/Print.html](https://www.eastgate.com/patterns/Print.html)
 
 Examples are drawn from published stand-alone hypertexts as well as from the Web. Some pattern examples are drawn from literary fiction.
 
@@ -64,4 +60,3 @@ The Feint establishes the existence of a navigational opportunity that is not me
 
 In narrative, navigational feints can establish spatial and temporal relationships without interrupting the narrative strand. By establishing a conventional link type -- for example, an icon denoting "link to a simultaneous event occurring elsewhere" -- a narrator can clarify and interconnect disparate events without interrupting the topic under discussion.
 
-## 

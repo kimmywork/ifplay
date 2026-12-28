@@ -1,14 +1,12 @@
 ---
-layout: post
-title: "Character Questionare from Gotham Writers' Workshop"
-tags:
-    - "character design"
-    - guide
-    - reference
-    - authoring
+title: "Character Questionnaire from Gotham Writers' Workshop"
+date: 2025-10-09
+category: guide
+tags: ["character design","guide","reference","authoring"]
+description: "Gotham Writers’ Workshop 与普鲁斯特角色问卷清单。"
 ---
 
-# Character Questionare
+# Character Questionnaire
 
 <https://www.writingclasses.com/toolbox/character-questionnaire>
 

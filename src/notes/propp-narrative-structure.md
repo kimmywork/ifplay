@@ -1,12 +1,9 @@
 ---
-layout: post
 title: "Notes: Vladimir Propp's Narrative Structure"
-tags:
-    - narration
-    - theory
-    - notes
-    - structuralism
+date: 2025-07-21
 category: notes
+tags: ["narration","theory","notes","structuralism"]
+description: "普罗普的 31 个叙事功能与 7 种角色行动范围笔记。"
 ---
 
 # Vladimir Propp's Narrative Structure

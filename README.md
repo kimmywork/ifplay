@@ -1,125 +1,94 @@
-# Kimmy's IF Collection
+# IFplay — Kimmy's IF Collection
 
-## Useful links
+交互式小说（Interactive Fiction）与文字冒险的个人收藏站：<https://if.kimmy.fun>
 
-- [IFDB](https://ifdb.org/)
-- [IF Wiki](https://www.ifwiki.org/)
-- [If Archive](https://ifarchive.org/)
-- [IF Reviews](https://www.ifreviews.org/)
-- [IFComp](https://ifcomp.org/)
-- [Interactive Fiction Community Forum](https://intfiction.org/)
+网站使用 **VitePress** 构建，游戏在线游玩由自托管的 **Parchment** 单文件解释器（2026-08-23 版本，内置 Z-machine 与 Glulx 等 VM）驱动，通过 **GitHub Actions** 自动部署到 GitHub Pages。
 
-- [Text Adventures](https://textadventures.co.uk/)
+## 目录结构
 
-- [Brass Lantern](http://www.brasslantern.org/)
-- [Baf's Guide](https://www.wurb.com/if/)
-- [SPAG magzine](http://www.spagmag.org/archives/)
+```text
+.
+├── src/                              # VitePress 页面源码（srcDir: 'src'）
+│   ├── index.md                      # 首页（挂载 HomePage.vue，含可交互终端 Hero）
+│   ├── games/index.md                # 游戏库总览
+│   ├── games/z-machine/zork/index.md # Zork 专架（保留原 URL /games/z-machine/zork/）
+│   ├── play/index.md                 # 在线游玩室（/play/?game=<id> 或 ?hint=<id>）
+│   ├── notes/                        # 正式文章与笔记（原 _posts 迁移至此）
+│   ├── guides/index.md               # 手册与创作指南页
+│   └── resources/index.md            # 外链精选、Roguelike 邻接清单与地图工具
+├── src/data/                         # 结构化数据（游戏、提示文件、笔记、手册、外链）
+├── .vitepress/
+│   ├── config.mts                    # VitePress 配置（srcDir/publicDir/nav/sidebar/search）
+│   └── theme/                        # 自定义「纸页与终端」双主题、Vue 组件与样式
+├── public/                           # 原样复制到站点根目录的静态资源
+│   ├── games/                        # 本地游戏文件、说明书与历史档案 → /games/...
+│   ├── docs/guides/                  # 创作手册 PDF/TXT 与速查卡 → /docs/guides/...（URL 不变）
+│   ├── tools/map/ifmap.html          # 迷宫地图工具 → /tools/map/ifmap.html（URL 不变）
+│   ├── interpreter/                  # 自托管 Parchment 解释器（含本地 iframe 补丁说明 NOTICE.txt）
+│   ├── CNAME                         # if.kimmy.fun
+│   └── .nojekyll                     # 跳过 GitHub Pages Jekyll 处理
+├── _drafts/                          # 草稿目录：位于 src/ 之外，不会被构建发布
+└── .github/workflows/deploy.yml      # GitHub Actions 构建与 Pages 部署
+```
 
+## 本地开发
 
-## Playing
+需要 Node.js 22+（仓库 CI 使用 Node 22）：
 
-![playing](./docs/guides/Play-if-card.png)
+```bash
+npm ci
+npm run docs:dev      # 本地开发服务器（热更新）
+npm run docs:build    # 生产构建到 .vitepress/dist，并执行死链检查
+npm run docs:preview  # 预览生产构建产物
+```
 
-### Guides
+> 构建输出目录为根目录下的 `.vitepress/dist`；公共目录在 `.vitepress/config.mts` 的 `vite.publicDir` 中指定为仓库根下的 `public/`（注意 VitePress 2 alpha 读取的是 `vite.publicDir`，相对 `srcDir` 解析，因此建议传绝对路径）。
 
-- [A Beginner's Guide to Playing Interactive Fiction](https://www.microheaven.com/IFGuide/)
-- [Let's Tell a Story Together (A History of Interactive Fiction)](http://maher.filfre.net/if-book/index.html)
+## 添加内容
 
-### Tools
+### 添加一部游戏
 
-- [Frotz](https://davidgriffith.gitlab.io/frotz/)
-- [Map tool](./tools/map/ifmap.html)
+1. 将故事文件（`.z3` / `.z5` / `.z8` / `.zblorb` / `.gblorb` 等）放入 `public/games/...`。建议扩展名统一小写，尽量避免文件名带特殊字符。
+2. 在 `src/data/games.ts` 的 `GAMES` 数组中新增条目：
+   - `id`：站内唯一短 ID（用于 `/play/?game=<id>`）；
+   - `story`：以 `/games/` 开头的公开访问路径；
+   - `fmt`：`'Z-machine'` 或 `'Glulx'`；`series`：`'zork' | 'planetfall' | 'enchanter' | 'standalone'`；
+   - 可选 `manual`（说明书 PDF 路径）与 `featured: true`（显示在首页精选书架）。
+3. 如有对应的 InvisiClues `.z5` 提示程序，加入 `HINTS` 数组。
 
-### Games
+### 添加一篇笔记
 
-- [Interactive Fiction Entrees](https://nickm.com/if/rec.html)
-- [Interactive Fiction Top 50 of All Time (2011 edition)](https://ifdb.org/viewcomp?id=oymvom4wrawhd4hr)
-- [The Best of Interactive Fiction](https://web.archive.org/web/20041102032656/http://www.igs.net/~tril/if/best/)
-- [Suggested Works of Modern IF](http://maher.filfre.net/if-book/if-10.htm)
-- [my favourite and least favourite IF (Stephen Bond)](https://web.archive.org/web/20091113131724/http://plover.net/~bonds/bwif.html)
-- [The Best Free Interactive Fiction Of The Century (Collected by Michael Feir, Editor of Audyssey)](https://web.archive.org/web/20080512001116/http://www.bioc.rice.edu/~lpsmith/IF/50best.html)
-- [Emily Short's Game Lists](https://emshort.blog/category/game-lists/)
-- [ADRIFT Recommended Games](https://www.ifwiki.org/ADRIFT_Recommended_Games)
-- [The Digital Antiquarian](https://www.filfre.net/)
+1. 在 `src/notes/` 新建 `<slug>.md`，顶部 frontmatter 示例：
 
-- [ZORK Series](./games/z-machine/zork/README.md)
+   ```yaml
+   ---
+   title: "文章标题"
+   date: 2026-12-29
+   category: notes
+   tags: ["theory", "notes"]
+   description: "一句话摘要，用于索引卡片。"
+   ---
+   ```
 
-## Authoring
+2. 在 `src/data/notes.ts` 与 `.vitepress/config.mts` 的侧边栏中补充对应条目（正文页路径为 `/notes/<slug>.html`）。
+3. 尚未写完的草稿请放在 `_drafts/`（不会被构建到线上）。
 
-- [Inform 7](https://inform7.com/)
-- [Inform 6](https://inform-fiction.org/)
-- [Borogove](https://borogove.app/)
-- [The MDL Programming Language](https://mdl-language.readthedocs.io/en/latest/)
-- [Hugo Resources](https://hugoif.github.io/)
-- [TADS](https://www.tads.org/)
+### 修改游戏库 / 手册 / 外链
 
-- [Inform - A Design System for Interactive Fiction](https://zedlopez.github.io/i7doc/index.html)
-- [Inform 7 Programmer's Manual](https://zedlopez.github.io/i7doc/i7prog/index.html)
+- 游戏与说明书元数据：`src/data/games.ts`
+- 创作手册与在线工具：`src/data/guides.ts`
+- 外链收藏与 Roguelike：`src/data/resources.ts`（最初由旧版 `README.md` 解析生成）
 
-- [Inweb - A modern system for literate programming](https://ganelson.github.io/inweb/inweb/index.html)
+## 部署说明
 
-- [Computational Approaches to Narrative](https://catn.decontextualize.com/)
-- [Hypertext and Interactive Fiction](https://hypertext.decontextualize.com/)
+推送到 `master` 分支（或在 Actions 页面手动触发 **Deploy VitePress to GitHub Pages**）会自动：
 
-- [Electronic Book Review](https://electronicbookreview.com/) digital futures of literature, theory, criticism, and the arts
+1. `npm ci` 并执行 `npm run docs:build`；
+2. 校验关键产物（首页、`.nojekyll`、`CNAME`、Parchment 解释器与游戏文件）；
+3. 通过 `actions/upload-pages-artifact` 和 `actions/deploy-pages` 发布到 GitHub Pages。
 
-- [A-code sources and documentation, 2025-May-06](https://mipmip.org/acode/index.html)
+仓库 **Settings → Pages → Build and deployment → Source** 需设为 **GitHub Actions**（部署流水线模式）。自定义域名 `if.kimmy.fun` 由 `public/CNAME` 和 Pages 域名设置共同维持。
 
-## Other links and articles
+### Parchment 解释器说明
 
-- The Maze and the Other in Interactive Fiction On Labyrinths, the Infinite, and the Compass
-  https://samplereality.com/2018/07/17/the-maze-and-the-other-in-interactive-fiction/
-
-- Games, Storytelling, and Breaking the String
-  https://electronicbookreview.com/publications/games-storytelling-and-breaking-the-string/
-
-- The significance of plot without conflict
-  https://stilleatingoranges.tumblr.com/post/25153960313/the-significance-of-plot-without-conflict
-
-- Standard Patterns in Choice-Based Games
-  http://heterogenoustasks.wordpress.com/2015/01/26/standard-patterns-in-choice-based-games/
-
-- What is Narratology https://www.narrati.com/Narratology/Narratology.htm
-
-- Transverse Reading Gallery https://jeremydouglass.github.io/transverse-gallery/
-
-- The Curse of Xanadu https://worrydream.com/refs/Wolf_1995_-_The_Curse_of_Xanadu.html
-
-- Patterns of Hypertext https://www.eastgate.com/patterns/Print.html
-
-- The Game of Video Game Objects
-  [game](https://jesperjuul.net/text/gameofobjects/)
-  [notes](https://jesperjuul.net/text/gameofobjects/essay.html)
-
-- [My Posts](/posts.md)
-
-### Non-IF but console game (mostly roguelike)
-
-- [Nethack](https://www.nethack.org/index.html)
-  - Graphical version: [Pathos](https://pathos.azurewebsites.net/)
-- [Cataclysm: Dark Days Ahead](https://cataclysmdda.org/)
-- [Angband](https://rephial.org/)
-- [Dwarf Fortress Classic](https://www.bay12games.com/dwarves/)
-- [Dungeon Crawl Stone Soup](https://crawl.develz.org/)
-
-- [UMoria](https://umoria.org/)
-- [A.D.O.M.: Ancient Domain Of Mystery](https://www.adom.de/home/index.html)
-- [DRL: Doom the roguelike](https://drl.chaosforge.org/)
-- [Ascii Sector](https://www.asciisector.net/)
-
-- [GNU Chess](https://www.gnu.org/software/chess/)
-- [Course of War](https://a-nikolaev.github.io/curseofwar/)
-- [Pokete](https://lxgr-linux.github.io/pokete/)
-
-- [Omega RPG](https://github.com/cwc/OmegaRPG)
-- [Bastet](https://fph.altervista.org/prog/bastet.html)
-- [Trek](https://en.wikipedia.org/wiki/Star_Trek_(1971_video_game))
-
-### Possibly non-terminal but with similiar style
-
-- [Brogue: Community Edition](https://sites.google.com/site/broguegame/)
-- [Tales of Maj'Eyal](https://te4.org/)
-- [Caves of Qud](https://www.cavesofqud.com/)
-- [Cogmind](https://www.gridsagegames.com/cogmind/)
-- [Path of Achra](https://pathofachra.com/)
-- [The Forge - The Internet Home for Independent Role-Playing Games](http://www.indie-rpgs.com/about/)
+`public/interpreter/parchment.html` 来自官方 release `2026.8.23` 的 `parchment-single-file` 包。本地仅做一处配置补丁：将默认选项中的 `play_in_iframe: 1` 打开，使 iframe 内点击运行时直接在框内执行，而不是另开新标签页。详细来源见 `public/interpreter/NOTICE.txt`。

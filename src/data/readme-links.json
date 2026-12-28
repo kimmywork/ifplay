@@ -1,0 +1,288 @@
+{
+  "Overview": [],
+  "Useful links": [
+    {
+      "label": "IFDB",
+      "url": "https://ifdb.org/"
+    },
+    {
+      "label": "IF Wiki",
+      "url": "https://www.ifwiki.org/"
+    },
+    {
+      "label": "If Archive",
+      "url": "https://ifarchive.org/"
+    },
+    {
+      "label": "IF Reviews",
+      "url": "https://www.ifreviews.org/"
+    },
+    {
+      "label": "IFComp",
+      "url": "https://ifcomp.org/"
+    },
+    {
+      "label": "Interactive Fiction Community Forum",
+      "url": "https://intfiction.org/"
+    },
+    {
+      "label": "Text Adventures",
+      "url": "https://textadventures.co.uk/"
+    },
+    {
+      "label": "Brass Lantern",
+      "url": "http://www.brasslantern.org/"
+    },
+    {
+      "label": "Baf's Guide",
+      "url": "https://www.wurb.com/if/"
+    },
+    {
+      "label": "SPAG magzine",
+      "url": "http://www.spagmag.org/archives/"
+    }
+  ],
+  "Playing": [],
+  "Guides": [
+    {
+      "label": "A Beginner's Guide to Playing Interactive Fiction",
+      "url": "https://www.microheaven.com/IFGuide/"
+    },
+    {
+      "label": "Let's Tell a Story Together (A History of Interactive Fiction)",
+      "url": "http://maher.filfre.net/if-book/index.html"
+    }
+  ],
+  "Tools": [
+    {
+      "label": "Frotz",
+      "url": "https://davidgriffith.gitlab.io/frotz/"
+    }
+  ],
+  "Games": [
+    {
+      "label": "Interactive Fiction Entrees",
+      "url": "https://nickm.com/if/rec.html"
+    },
+    {
+      "label": "Interactive Fiction Top 50 of All Time (2011 edition)",
+      "url": "https://ifdb.org/viewcomp?id=oymvom4wrawhd4hr"
+    },
+    {
+      "label": "The Best of Interactive Fiction",
+      "url": "https://web.archive.org/web/20041102032656/http://www.igs.net/~tril/if/best/"
+    },
+    {
+      "label": "Suggested Works of Modern IF",
+      "url": "http://maher.filfre.net/if-book/if-10.htm"
+    },
+    {
+      "label": "my favourite and least favourite IF (Stephen Bond)",
+      "url": "https://web.archive.org/web/20091113131724/http://plover.net/~bonds/bwif.html"
+    },
+    {
+      "label": "The Best Free Interactive Fiction Of The Century (Collected by Michael Feir, Editor of Audyssey)",
+      "url": "https://web.archive.org/web/20080512001116/http://www.bioc.rice.edu/~lpsmith/IF/50best.html"
+    },
+    {
+      "label": "Emily Short's Game Lists",
+      "url": "https://emshort.blog/category/game-lists/"
+    },
+    {
+      "label": "ADRIFT Recommended Games",
+      "url": "https://www.ifwiki.org/ADRIFT_Recommended_Games"
+    },
+    {
+      "label": "The Digital Antiquarian",
+      "url": "https://www.filfre.net/"
+    }
+  ],
+  "Authoring": [
+    {
+      "label": "Inform 7",
+      "url": "https://inform7.com/"
+    },
+    {
+      "label": "Inform 6",
+      "url": "https://inform-fiction.org/"
+    },
+    {
+      "label": "Borogove",
+      "url": "https://borogove.app/"
+    },
+    {
+      "label": "The MDL Programming Language",
+      "url": "https://mdl-language.readthedocs.io/en/latest/"
+    },
+    {
+      "label": "Hugo Resources",
+      "url": "https://hugoif.github.io/"
+    },
+    {
+      "label": "TADS",
+      "url": "https://www.tads.org/"
+    },
+    {
+      "label": "Inform - A Design System for Interactive Fiction",
+      "url": "https://zedlopez.github.io/i7doc/index.html"
+    },
+    {
+      "label": "Inform 7 Programmer's Manual",
+      "url": "https://zedlopez.github.io/i7doc/i7prog/index.html"
+    },
+    {
+      "label": "Inweb - A modern system for literate programming",
+      "url": "https://ganelson.github.io/inweb/inweb/index.html"
+    },
+    {
+      "label": "Computational Approaches to Narrative",
+      "url": "https://catn.decontextualize.com/"
+    },
+    {
+      "label": "Hypertext and Interactive Fiction",
+      "url": "https://hypertext.decontextualize.com/"
+    },
+    {
+      "label": "Electronic Book Review",
+      "url": "https://electronicbookreview.com/"
+    },
+    {
+      "label": "A-code sources and documentation, 2025-May-06",
+      "url": "https://mipmip.org/acode/index.html"
+    }
+  ],
+  "Other links and articles": [
+    {
+      "label": "The Maze and the Other in Interactive Fiction On Labyrinths, the Infinite, and the Compass",
+      "url": "https://samplereality.com/2018/07/17/the-maze-and-the-other-in-interactive-fiction/"
+    },
+    {
+      "label": "Games, Storytelling, and Breaking the String",
+      "url": "https://electronicbookreview.com/publications/games-storytelling-and-breaking-the-string/"
+    },
+    {
+      "label": "The significance of plot without conflict",
+      "url": "https://stilleatingoranges.tumblr.com/post/25153960313/the-significance-of-plot-without-conflict"
+    },
+    {
+      "label": "Standard Patterns in Choice-Based Games",
+      "url": "http://heterogenoustasks.wordpress.com/2015/01/26/standard-patterns-in-choice-based-games/"
+    },
+    {
+      "label": "What is Narratology",
+      "url": "https://www.narrati.com/Narratology/Narratology.htm"
+    },
+    {
+      "label": "Transverse Reading Gallery",
+      "url": "https://jeremydouglass.github.io/transverse-gallery/"
+    },
+    {
+      "label": "The Curse of Xanadu",
+      "url": "https://worrydream.com/refs/Wolf_1995_-_The_Curse_of_Xanadu.html"
+    },
+    {
+      "label": "Patterns of Hypertext",
+      "url": "https://www.eastgate.com/patterns/Print.html"
+    },
+    {
+      "label": "The Game of Video Game Objects — game",
+      "url": "https://jesperjuul.net/text/gameofobjects/"
+    },
+    {
+      "label": "notes",
+      "url": "https://jesperjuul.net/text/gameofobjects/essay.html"
+    }
+  ],
+  "Non-IF but console game (mostly roguelike)": [
+    {
+      "label": "Nethack",
+      "url": "https://www.nethack.org/index.html"
+    },
+    {
+      "label": "Pathos",
+      "url": "https://pathos.azurewebsites.net/"
+    },
+    {
+      "label": "Cataclysm: Dark Days Ahead",
+      "url": "https://cataclysmdda.org/"
+    },
+    {
+      "label": "Angband",
+      "url": "https://rephial.org/"
+    },
+    {
+      "label": "Dwarf Fortress Classic",
+      "url": "https://www.bay12games.com/dwarves/"
+    },
+    {
+      "label": "Dungeon Crawl Stone Soup",
+      "url": "https://crawl.develz.org/"
+    },
+    {
+      "label": "UMoria",
+      "url": "https://umoria.org/"
+    },
+    {
+      "label": "A.D.O.M.: Ancient Domain Of Mystery",
+      "url": "https://www.adom.de/home/index.html"
+    },
+    {
+      "label": "DRL: Doom the roguelike",
+      "url": "https://drl.chaosforge.org/"
+    },
+    {
+      "label": "Ascii Sector",
+      "url": "https://www.asciisector.net/"
+    },
+    {
+      "label": "GNU Chess",
+      "url": "https://www.gnu.org/software/chess/"
+    },
+    {
+      "label": "Course of War",
+      "url": "https://a-nikolaev.github.io/curseofwar/"
+    },
+    {
+      "label": "Pokete",
+      "url": "https://lxgr-linux.github.io/pokete/"
+    },
+    {
+      "label": "Omega RPG",
+      "url": "https://github.com/cwc/OmegaRPG"
+    },
+    {
+      "label": "Bastet",
+      "url": "https://fph.altervista.org/prog/bastet.html"
+    },
+    {
+      "label": "Trek",
+      "url": "https://en.wikipedia.org/wiki/Star_Trek_(1971_video_game"
+    }
+  ],
+  "Possibly non-terminal but with similiar style": [
+    {
+      "label": "Brogue: Community Edition",
+      "url": "https://sites.google.com/site/broguegame/"
+    },
+    {
+      "label": "Tales of Maj'Eyal",
+      "url": "https://te4.org/"
+    },
+    {
+      "label": "Caves of Qud",
+      "url": "https://www.cavesofqud.com/"
+    },
+    {
+      "label": "Cogmind",
+      "url": "https://www.gridsagegames.com/cogmind/"
+    },
+    {
+      "label": "Path of Achra",
+      "url": "https://pathofachra.com/"
+    },
+    {
+      "label": "The Forge - The Internet Home for Independent Role-Playing Games",
+      "url": "http://www.indie-rpgs.com/about/"
+    }
+  ]
+}
