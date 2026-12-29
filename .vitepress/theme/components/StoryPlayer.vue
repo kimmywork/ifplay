@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter, withBase } from 'vitepress'
 import { GAMES, HINTS, findGame, findHintByGame, type Game } from '@data/games'
 import { useLocale } from '../i18n'
+import MapTool from './MapTool.vue'
 
 interface ActiveStory {
   type: 'game' | 'hint' | 'custom'
@@ -30,6 +31,15 @@ const loading = ref(false)
 const frameKey = ref(0)
 const lastPlayed = ref<{ title: string; href: string } | null>(null)
 const shellRef = ref<HTMLElement | null>(null)
+const workspaceRef = ref<HTMLElement | null>(null)
+const dockRef = ref<HTMLElement | null>(null)
+const mapOpen = ref(false)
+const mapEverOpened = ref(false)
+const asideTab = ref<'map' | 'guide'>('map')
+const mapDockWidth = ref(430)
+const isFullscreen = ref(false)
+const pseudoFullscreen = ref(false)
+const fsMode = ref<'none' | 'native' | 'pseudo'>('none')
 let isMounted = false
 
 function setThemeCookie() {
@@ -122,6 +132,12 @@ watch(() => route.query, (q) => {
 
 onMounted(() => {
   isMounted = true
+  document.addEventListener('fullscreenchange', onFullscreenChange)
+  window.addEventListener('keydown', onFullscreenKeydown)
+  try {
+    const savedW = Number(localStorage.getItem('ifplay-map-dock-width'))
+    if (savedW >= 340 && savedW <= 680) mapDockWidth.value = savedW
+  } catch (_) { /* ignore */ }
   try {
     const raw = localStorage.getItem('ifplay-last-played')
     if (raw) {
@@ -133,7 +149,66 @@ onMounted(() => {
   resolveQuery(route.query || window.location.search)
 })
 
-onBeforeUnmount(() => { isMounted = false })
+onBeforeUnmount(() => {
+  isMounted = false
+  document.removeEventListener('fullscreenchange', onFullscreenChange)
+  window.removeEventListener('keydown', onFullscreenKeydown)
+  document.body.style.overflow = ''
+  window.removeEventListener('pointermove', onDockResizeMove)
+  window.removeEventListener('pointerup', onDockResizeEnd)
+})
+
+const mapNamespace = computed(() => {
+  if (!active.value) return undefined
+  return active.value.type === 'custom' ? `custom:${active.value.story}` : active.value.id
+})
+
+function onFullscreenChange() {
+  isFullscreen.value = !!document.fullscreenElement || pseudoFullscreen.value
+  fsMode.value = document.fullscreenElement ? 'native' : (pseudoFullscreen.value ? 'pseudo' : 'none')
+}
+
+function toggleMapDock() {
+  mapOpen.value = !mapOpen.value
+  if (mapOpen.value) {
+    mapEverOpened.value = true
+    asideTab.value = 'map'
+  }
+}
+
+function scrollToDock() {
+  dockRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+function scrollToGame() {
+  shellRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+let dockResize: { sx: number; w: number } | null = null
+
+function startDockResize(e: PointerEvent) {
+  e.preventDefault()
+  dockResize = { sx: e.clientX, w: mapDockWidth.value }
+  window.addEventListener('pointermove', onDockResizeMove)
+  window.addEventListener('pointerup', onDockResizeEnd)
+}
+
+function onDockResizeMove(e: PointerEvent) {
+  if (!dockResize) return
+  const maxW = Math.max(360, Math.min(680, window.innerWidth - 540))
+  mapDockWidth.value = Math.round(clampWidth(dockResize.w + (dockResize.sx - e.clientX), 340, maxW))
+}
+
+function clampWidth(v: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, v))
+}
+
+function onDockResizeEnd() {
+  dockResize = null
+  window.removeEventListener('pointermove', onDockResizeMove)
+  window.removeEventListener('pointerup', onDockResizeEnd)
+  try { localStorage.setItem('ifplay-map-dock-width', String(mapDockWidth.value)) } catch (_) { /* ignore */ }
+}
 
 function onIframeLoad() {
   loading.value = false
@@ -146,11 +221,37 @@ function switchSelection(e: Event) {
   else router.go(lp(`/play/?game=${val}`))
 }
 
+function setPseudoFullscreen(on: boolean) {
+  pseudoFullscreen.value = on
+  isFullscreen.value = on
+  fsMode.value = on ? 'pseudo' : (document.fullscreenElement ? 'native' : 'none')
+  document.body.style.overflow = on ? 'hidden' : ''
+}
+
+function onFullscreenKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && pseudoFullscreen.value) {
+    e.preventDefault()
+    setPseudoFullscreen(false)
+  }
+}
+
 async function toggleFullscreen() {
+  if (pseudoFullscreen.value) {
+    setPseudoFullscreen(false)
+    return
+  }
   try {
-    if (document.fullscreenElement) await document.exitFullscreen()
-    else await shellRef.value?.requestFullscreen()
-  } catch (_) { /* fullscreen unavailable */ }
+    if (document.fullscreenElement) {
+      await document.exitFullscreen()
+      return
+    }
+    const target = workspaceRef.value || shellRef.value
+    if (!target) return
+    await target.requestFullscreen()
+    if (!document.fullscreenElement) setPseudoFullscreen(true)
+  } catch (_) {
+    setPseudoFullscreen(true)
+  }
 }
 
 const relatedHint = computed(() => (active.value && active.value.type === 'game' ? findHintByGame(active.value.id) : undefined))
@@ -195,7 +296,7 @@ const CMDS = computed(() => [
       <div class="lobby-feature">
         <div class="if-card lobby-picker">
           <h3>{{ pick('开始一部馆藏', 'Start a Story') }}</h3>
-          <p class="if-muted">{{ pick('从 18 部本地故事文件中任选一部（InvisiClues 提示程序也可单独打开）：', 'Choose any of the 18 local story files (InvisiClues programs can be opened on their own too):') }}</p>
+          <p class="if-muted">{{ pick(`从 ${GAMES.length} 部本地故事文件中任选一部（InvisiClues 提示程序也可单独打开）：`, `Choose any of the ${GAMES.length} local story files (InvisiClues programs can be opened on their own too):`) }}</p>
           <select class="story-select" value="" @change="switchSelection">
             <option value="" disabled>{{ pick('请选择作品…', 'Select a story…') }}</option>
             <option v-for="g in GAMES" :key="g.id" :value="g.id">{{ g.title }} ({{ g.year }})</option>
@@ -224,92 +325,119 @@ const CMDS = computed(() => [
 
     <!-- Active player -->
     <template v-else>
-      <div class="player-bar">
-        <div class="player-bar-left">
-          <a class="if-btn if-btn-secondary if-btn-sm" :href="lp('/games/')">← {{ pick('游戏库', 'Games') }}</a>
-          <h1>{{ active.title }}</h1>
-          <span class="if-pill if-pill-green">{{ active.ver }}</span>
-          <span v-if="active.year" class="if-mono bar-meta">{{ active.year }}</span>
-        </div>
-        <div class="player-actions">
-          <button type="button" class="if-btn if-btn-secondary if-btn-sm" @click="toggleFullscreen">⛶ {{ pick('全屏', 'Fullscreen') }}</button>
-          <a class="if-btn if-btn-secondary if-btn-sm" :href="newWindowUrl" target="_blank" rel="noopener">↗ {{ pick('新窗口运行', 'New tab') }}</a>
-          <a class="if-btn if-btn-secondary if-btn-sm" :href="withBase(active.story)" :download="active.story.split('/').pop()">↓ {{ pick('下载', 'Download') }}</a>
-          <a v-if="active.manual" class="if-btn if-btn-secondary if-btn-sm" :href="withBase(active.manual)" target="_blank" rel="noopener">{{ pick('说明书 PDF', 'Manual PDF') }}</a>
-        </div>
-      </div>
-
-      <div v-if="active.v6" class="v6-banner">
-        <template v-if="isEn">
-          This is a V6 graphical story (Zork Zero). Browser V6 graphics support is limited — if graphics look broken, <a href="https://davidgriffith.gitlab.io/frotz/" target="_blank" rel="noopener">download and run it in Frotz</a> or Lectrote instead.
-        </template>
-        <template v-else>
-          这是 V6 图形版故事（Zork Zero）。Bocfel 在网页端对 V6 图形的支持有限；若图形无法正常显示，请下载后用 <a href="https://davidgriffith.gitlab.io/frotz/" target="_blank" rel="noopener">Frotz</a> 或 Lectrote 本地运行。
-        </template>
-      </div>
-
-      <div class="player-grid">
-        <div ref="shellRef" class="player-shell">
-          <div class="if-statusbar">
-            <span class="status-room">{{ active.short }}</span>
-            <span class="status-right">{{ active.fmt }} · PARCHMENT · AUTOSAVE ON</span>
+      <div ref="workspaceRef" class="player-workspace" :class="{ 'is-map-open': mapOpen, 'is-pseudo-fullscreen': pseudoFullscreen }" :data-fullscreen-mode="fsMode">
+        <div class="player-bar">
+          <div class="player-bar-left">
+            <a class="if-btn if-btn-secondary if-btn-sm" :href="lp('/games/')">← {{ pick('游戏库', 'Games') }}</a>
+            <h1>{{ active.title }}</h1>
+            <span class="if-pill if-pill-green">{{ active.ver }}</span>
+            <span v-if="active.year" class="if-mono bar-meta">{{ active.year }}</span>
           </div>
-          <div class="frame-wrap">
-            <iframe
-              :key="frameKey"
-              :src="iframeSrc"
-              class="parchment-frame"
-              title="Parchment Interactive Fiction Interpreter"
-              allow="fullscreen"
-              allowfullscreen
-              @load="onIframeLoad"
-            ></iframe>
-            <div v-if="loading" class="loading-overlay">
-              <div class="if-mono loading-title">&gt; Loading story file…</div>
-              <p>{{ pick('正在载入解释器与故事文件。Counterfeit Monkey 等 Glulx 文件约 11 MB，首次加载可能需要几秒。', 'Loading the interpreter and story file. Glulx stories such as Counterfeit Monkey are ~11 MB, so first load may take a few seconds.') }}</p>
+          <div class="player-actions">
+            <button type="button" class="if-btn if-btn-secondary if-btn-sm map-toggle-btn" :class="{ 'is-on': mapOpen }" data-testid="toggle-map-btn" @click="toggleMapDock">
+              🗺 {{ mapOpen ? pick('收起地图', 'Hide map') : pick('地图', 'Map') }}
+            </button>
+            <button v-if="mapOpen" type="button" class="if-btn if-btn-secondary if-btn-sm narrow-jump-btn" data-testid="jump-to-map-btn" @click="scrollToDock">
+              ↓ {{ pick('去地图', 'Jump to map') }}
+            </button>
+            <button type="button" class="if-btn if-btn-secondary if-btn-sm" @click="toggleFullscreen">⛶ {{ isFullscreen ? pick('退出全屏', 'Exit Fullscreen') : pick('全屏', 'Fullscreen') }}</button>
+            <a class="if-btn if-btn-secondary if-btn-sm" :href="newWindowUrl" target="_blank" rel="noopener">↗ {{ pick('新窗口运行', 'New tab') }}</a>
+            <a class="if-btn if-btn-secondary if-btn-sm" :href="withBase(active.story)" :download="active.story.split('/').pop()">↓ {{ pick('下载', 'Download') }}</a>
+            <a v-if="active.manual" class="if-btn if-btn-secondary if-btn-sm" :href="withBase(active.manual)" target="_blank" rel="noopener">{{ pick('说明书 PDF', 'Manual PDF') }}</a>
+          </div>
+        </div>
+
+        <div v-if="active.v6" class="v6-banner">
+          <template v-if="isEn">
+            This is a V6 graphical story (Zork Zero). Browser V6 graphics support is limited — if graphics look broken, <a href="https://davidgriffith.gitlab.io/frotz/" target="_blank" rel="noopener">download and run it in Frotz</a> or Lectrote instead.
+          </template>
+          <template v-else>
+            这是 V6 图形版故事（Zork Zero）。Bocfel 在网页端对 V6 图形的支持有限；若图形无法正常显示，请下载后用 <a href="https://davidgriffith.gitlab.io/frotz/" target="_blank" rel="noopener">Frotz</a> 或 Lectrote 本地运行。
+          </template>
+        </div>
+
+        <div class="player-grid" :class="{ 'map-open': mapOpen }" :style="{ '--map-dock-w': mapDockWidth + 'px' }">
+          <div ref="shellRef" class="player-shell" data-testid="player-shell">
+            <div class="if-statusbar">
+              <span class="status-room">{{ active.short }}</span>
+              <span class="status-right">{{ active.fmt }} · PARCHMENT · AUTOSAVE ON</span>
             </div>
-          </div>
-        </div>
-
-        <aside class="player-aside">
-          <div class="if-card side-card">
-            <h3>{{ pick('切换作品', 'Switch Story') }}</h3>
-            <select class="story-select" :value="selectValue" @change="switchSelection">
-              <option value="" disabled>{{ pick('选择作品…', 'Select a story…') }}</option>
-              <optgroup :label="pick('故事文件（18 部）', 'Story files (18)')">
-                <option v-for="g in GAMES" :key="g.id" :value="g.id">{{ g.short }} ({{ g.year }})</option>
-              </optgroup>
-              <optgroup label="InvisiClues">
-                <option v-for="h in HINTS" :key="h.id" :value="`hint:${h.id}`">{{ h.title }}</option>
-              </optgroup>
-            </select>
-            <p v-if="active.type === 'hint'" class="if-muted tip-small">
-              {{ pick('正在运行 InvisiClues 提示程序。想回到正文？在上方切换回对应作品即可。', 'You are running an InvisiClues hint program. Use the selector above to return to the story itself.') }}
-            </p>
-            <a v-if="relatedHint" :href="lp(`/play/?hint=${relatedHint.id}`)" class="if-btn if-btn-secondary if-btn-sm hint-btn">? {{ pick('打开本作的 InvisiClues 提示', 'Open InvisiClues hints for this game') }}</a>
-          </div>
-
-          <div class="if-card side-card">
-            <h3>{{ pick('常用冒险口令', 'Useful Commands') }}</h3>
-            <p class="if-muted tip-small">{{ pick('点击上方黑色终端区域获得焦点后直接打字，回车发送：', 'Tap the terminal above to focus it, then type a command and press Enter:') }}</p>
-            <div class="cmd-table">
-              <div v-for="c in CMDS" :key="c[0]"><code>{{ c[0] }}</code><span>{{ c[1] }}</span></div>
+            <div class="frame-wrap">
+              <iframe
+                :key="frameKey"
+                :src="iframeSrc"
+                class="parchment-frame"
+                title="Parchment Interactive Fiction Interpreter"
+                allow="fullscreen"
+                allowfullscreen
+                @load="onIframeLoad"
+              ></iframe>
+              <div v-if="loading" class="loading-overlay">
+                <div class="if-mono loading-title">&gt; Loading story file…</div>
+                <p>{{ pick('正在载入解释器与故事文件。Counterfeit Monkey 等 Glulx 文件约 11 MB，首次加载可能需要几秒。', 'Loading the interpreter and story file. Glulx stories such as Counterfeit Monkey are ~11 MB, so first load may take a few seconds.') }}</p>
+              </div>
             </div>
           </div>
 
-          <div class="if-card side-card">
-            <h3>{{ pick('馆藏档案', 'Archive Record') }}</h3>
-            <table class="meta-table">
-              <tbody>
-                <tr v-if="active.author"><td>AUTHOR</td><td>{{ active.author }}</td></tr>
-                <tr><td>FORMAT</td><td>{{ active.fmt }} · {{ active.ver }}</td></tr>
-                <tr v-if="active.serial"><td>BUILD</td><td class="if-mono mono-xs">{{ active.serial }}</td></tr>
-                <tr><td>FILE</td><td class="if-mono path-cell">{{ active.story }}</td></tr>
-              </tbody>
-            </table>
-            <p v-if="activeDesc" class="if-muted desc-small">{{ activeDesc }}</p>
-          </div>
-        </aside>
+          <aside ref="dockRef" class="player-aside" :class="{ 'is-dock': mapOpen }" data-testid="player-aside">
+            <div v-if="mapOpen" class="dock-resizer" title="Drag to resize map panel / 拖拽调整地图宽度" @pointerdown="startDockResize"></div>
+            <template v-if="mapOpen">
+              <div class="dock-head">
+                <div class="dock-tabs" role="tablist">
+                  <button type="button" role="tab" :aria-selected="asideTab === 'map'" class="dock-tab" :class="{ active: asideTab === 'map' }" @click="asideTab = 'map'">🗺 {{ pick('地图', 'Map') }}</button>
+                  <button type="button" role="tab" :aria-selected="asideTab === 'guide'" class="dock-tab" :class="{ active: asideTab === 'guide' }" data-testid="guide-tab-btn" @click="asideTab = 'guide'">⚡ {{ pick('口令与信息', 'Commands') }}</button>
+                </div>
+                <div class="dock-head-actions">
+                  <button type="button" class="if-btn if-btn-ghost if-btn-sm narrow-jump-btn" data-testid="back-to-game-btn" @click="scrollToGame">↑ {{ pick('回游戏', 'To game') }}</button>
+                  <button type="button" class="if-btn if-btn-ghost if-btn-sm dock-close-btn" :aria-label="pick('收起地图', 'Close map')" @click="mapOpen = false">✕</button>
+                </div>
+              </div>
+              <div v-show="asideTab === 'map'" class="dock-map-pane">
+                <MapTool v-if="mapEverOpened" mode="docked" :game-id="mapNamespace" :game-title="active.title" />
+              </div>
+            </template>
+
+            <div v-show="!mapOpen || asideTab === 'guide'" class="guide-cards-stack">
+              <div class="if-card side-card">
+                <h3>{{ pick('切换作品', 'Switch Story') }}</h3>
+                <select class="story-select" :value="selectValue" @change="switchSelection">
+                  <option value="" disabled>{{ pick('选择作品…', 'Select a story…') }}</option>
+                  <optgroup :label="pick(`故事文件（${GAMES.length} 部）`, `Story files (${GAMES.length})`)">
+                    <option v-for="g in GAMES" :key="g.id" :value="g.id">{{ g.short }} ({{ g.year }})</option>
+                  </optgroup>
+                  <optgroup label="InvisiClues">
+                    <option v-for="h in HINTS" :key="h.id" :value="`hint:${h.id}`">{{ h.title }}</option>
+                  </optgroup>
+                </select>
+                <p v-if="active.type === 'hint'" class="if-muted tip-small">
+                  {{ pick('正在运行 InvisiClues 提示程序。想回到正文？在上方切换回对应作品即可。', 'You are running an InvisiClues hint program. Use the selector above to return to the story itself.') }}
+                </p>
+                <a v-if="relatedHint" :href="lp(`/play/?hint=${relatedHint.id}`)" class="if-btn if-btn-secondary if-btn-sm hint-btn">? {{ pick('打开本作的 InvisiClues 提示', 'Open InvisiClues hints for this game') }}</a>
+              </div>
+
+              <div class="if-card side-card">
+                <h3>{{ pick('常用冒险口令', 'Useful Commands') }}</h3>
+                <p class="if-muted tip-small">{{ pick('点击上方黑色终端区域获得焦点后直接打字，回车发送：', 'Tap the terminal above to focus it, then type a command and press Enter:') }}</p>
+                <div class="cmd-table">
+                  <div v-for="c in CMDS" :key="c[0]"><code>{{ c[0] }}</code><span>{{ c[1] }}</span></div>
+                </div>
+              </div>
+
+              <div class="if-card side-card">
+                <h3>{{ pick('馆藏档案', 'Archive Record') }}</h3>
+                <table class="meta-table">
+                  <tbody>
+                    <tr v-if="active.author"><td>AUTHOR</td><td>{{ active.author }}</td></tr>
+                    <tr><td>FORMAT</td><td>{{ active.fmt }} · {{ active.ver }}</td></tr>
+                    <tr v-if="active.serial"><td>BUILD</td><td class="if-mono mono-xs">{{ active.serial }}</td></tr>
+                    <tr><td>FILE</td><td class="if-mono path-cell">{{ active.story }}</td></tr>
+                  </tbody>
+                </table>
+                <p v-if="activeDesc" class="if-muted desc-small">{{ activeDesc }}</p>
+              </div>
+            </div>
+          </aside>
+        </div>
       </div>
     </template>
   </div>
@@ -346,8 +474,20 @@ const CMDS = computed(() => [
 .v6-banner { background: var(--if-amber-soft); color: var(--if-amber); font-size: 13px; border-radius: 9px; padding: 10px 14px; margin-bottom: 14px; line-height: 1.65; }
 .v6-banner a { color: inherit; text-decoration: underline; }
 
+.player-workspace { min-width: 0; }
+.player-workspace:fullscreen, .player-workspace.is-pseudo-fullscreen {
+  background: var(--if-bg); padding: 12px 16px; overflow-y: auto; height: 100vh; height: 100dvh; box-sizing: border-box;
+}
+.player-workspace.is-pseudo-fullscreen { position: fixed; inset: 0; z-index: 1000; margin: 0; width: 100vw; max-width: none; }
+.player-workspace:fullscreen .player-bar, .player-workspace.is-pseudo-fullscreen .player-bar { margin-bottom: 10px; }
+.player-workspace:fullscreen .player-grid, .player-workspace.is-pseudo-fullscreen .player-grid { align-items: stretch; }
+.player-workspace:fullscreen .player-shell, .player-workspace.is-pseudo-fullscreen .player-shell { display: flex; flex-direction: column; height: 100%; }
+.player-workspace:fullscreen .frame-wrap, .player-workspace.is-pseudo-fullscreen .frame-wrap { flex: 1; height: auto; min-height: 280px; }
+
 .player-grid { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; align-items: start; }
-.player-shell { border-radius: 13px; overflow: hidden; border: 1px solid rgba(139, 227, 168, 0.28); background: #0b100d; box-shadow: var(--if-shadow); min-width: 0; }
+.map-toggle-btn.is-on { border-color: var(--if-brand); color: var(--if-brand) !important; background: var(--if-brand-soft); }
+.narrow-jump-btn { display: none !important; }
+.player-shell { border-radius: 13px; overflow: hidden; border: 1px solid rgba(139, 227, 168, 0.28); background: #0b100d; box-shadow: var(--if-shadow); min-width: 0; scroll-margin-top: 76px; }
 .if-statusbar { display: flex; justify-content: space-between; gap: 14px; background: #d8e5db; color: #111a14; font-family: var(--vp-font-family-mono); font-size: 12px; font-weight: 600; padding: 8px 14px; }
 .status-room { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .status-right { font-size: 10.5px; white-space: nowrap; opacity: 0.8; }
@@ -360,7 +500,28 @@ const CMDS = computed(() => [
 .player-shell:fullscreen { border-radius: 0; border: 0; display: flex; flex-direction: column; }
 .player-shell:fullscreen .frame-wrap { flex: 1; height: auto; }
 
-.player-aside { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.player-aside { display: flex; flex-direction: column; gap: 14px; min-width: 0; scroll-margin-top: 76px; }
+.player-workspace:fullscreen .player-aside.is-dock, .player-workspace.is-pseudo-fullscreen .player-aside.is-dock { position: static; max-height: calc(100dvh - 88px); overflow-y: auto; }
+.player-aside.is-dock {
+  position: relative; gap: 0; background: var(--if-surface); border: 1px solid var(--if-line);
+  border-radius: 13px; overflow: hidden; box-shadow: var(--if-shadow);
+}
+.dock-resizer { display: none; }
+.dock-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7px 9px; background: var(--if-bg-soft); border-bottom: 1px solid var(--if-line);
+}
+.dock-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.dock-tab {
+  background: transparent; border: 1px solid transparent; color: var(--if-muted); border-radius: 7px;
+  padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; line-height: 1.3;
+}
+.dock-tab:hover { color: var(--if-text); }
+.dock-tab.active { background: var(--if-surface); border-color: var(--if-brand); color: var(--if-brand); }
+.dock-head-actions { display: flex; align-items: center; gap: 2px; }
+.dock-close-btn { font-size: 13px; padding-inline: 7px !important; }
+.guide-cards-stack { display: flex; flex-direction: column; gap: 14px; }
+.is-dock .guide-cards-stack { padding: 12px; }
 .side-card { padding: 17px; margin: 0; }
 .side-card h3 { font-family: "Noto Serif SC", Georgia, serif; font-size: 15px; margin: 0 0 11px; color: var(--if-text); }
 .tip-small { font-size: 11.5px; margin: 10px 0 0; line-height: 1.6; }
@@ -377,8 +538,25 @@ const CMDS = computed(() => [
 .path-cell { font-size: 10.5px !important; word-break: break-all; }
 .desc-small { font-size: 12px; line-height: 1.65; margin: 10px 0 0; }
 
+@media (min-width: 1101px) {
+  .player-grid.map-open { grid-template-columns: minmax(420px, 1fr) var(--map-dock-w, 430px); }
+  .player-aside.is-dock { position: sticky; top: 76px; }
+  .dock-resizer {
+    display: block; position: absolute; left: 0; top: 0; bottom: 0; width: 8px;
+    cursor: col-resize; z-index: 10; touch-action: none;
+  }
+  .dock-resizer:hover { background: var(--if-brand-soft); }
+  .player-aside.is-dock :deep(.mt-canvas-wrap) { height: clamp(260px, calc(100dvh - 560px), 450px); }
+}
+
+@media (max-width: 1100px) {
+  .player-grid, .player-grid.map-open { grid-template-columns: minmax(0, 1fr); }
+  .narrow-jump-btn { display: inline-flex !important; }
+  .player-aside.is-dock { width: 100%; }
+  .player-aside.is-dock :deep(.mt-canvas-wrap) { height: clamp(300px, 46dvh, 460px); }
+}
+
 @media (max-width: 1100px) { .lobby-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 980px) { .player-grid { grid-template-columns: 1fr; } }
 @media (max-width: 680px) {
   .play-page { padding-top: 20px; padding-bottom: 36px; }
   .lobby-grid { grid-template-columns: 1fr; gap: 12px; }
@@ -389,6 +567,9 @@ const CMDS = computed(() => [
   .player-bar-left { width: 100%; }
   .player-actions { width: 100%; gap: 6px; }
   .player-actions .if-btn { padding: 7px 10px; font-size: 12px; flex: 1 1 auto; white-space: nowrap; }
+  .player-workspace:fullscreen, .player-workspace.is-pseudo-fullscreen { padding: 8px 10px; }
+  .player-workspace:fullscreen .player-shell, .player-workspace.is-pseudo-fullscreen .player-shell { height: auto; }
+  .player-workspace:fullscreen .frame-wrap, .player-workspace.is-pseudo-fullscreen .frame-wrap { min-height: 280px; }
   .frame-wrap { height: calc(100dvh - 235px); min-height: 380px; }
   .status-right { display: none; }
   .player-shell { border-radius: 10px; }

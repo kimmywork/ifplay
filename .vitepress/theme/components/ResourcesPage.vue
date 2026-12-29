@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { withBase } from 'vitepress'
 import { AUTHORING_ITEMS, LINK_GROUPS, ROGUELIKE_ITEMS, TOOL_LINKS, cleanLabel } from '@data/resources'
 import { useLocale } from '../i18n'
+import MapTool from './MapTool.vue'
 
 const { lp, pick } = useLocale()
-const showMap = ref(false)
 const linkGroups = LINK_GROUPS
 
 const columns = [
@@ -79,30 +78,16 @@ function domainOf(url: string): string {
           <div class="if-eyebrow" style="margin-bottom:8px;">BUILT-IN TOOL</div>
           <h2 class="sec-title">{{ pick('迷宫地图与笔记工具', 'Maze Map & Notes Tool') }}</h2>
           <p class="if-muted sec-sub">
-            {{ pick('直接沿用你现有的 tools/map/ifmap.html（房间画布、方位连线、Z 轴层与本地存储）。文件位置不变，原有 if-map-rooms 浏览器数据无缝保留。', 'Powered by the original tools/map/ifmap.html (room canvas, compass links, Z-levels and local storage). Its URL and your existing if-map-rooms browser data remain untouched.') }}
+            {{ pick('新版 Vue 地图工具：hjklyubn 八向建图、拖拽边缘圆点连线、点连线插入新房间，支持导出 PNG 图片与 Markdown/TXT 笔记。不同游戏独立存图，旧版浏览器数据可一键导入。', 'New Vue map tool: build with hjklyubn, drag edge/corner dots to link rooms, insert rooms on connections, and export PNG maps or Markdown/TXT notes. Per-game storage with one-click legacy import.') }}
           </p>
         </div>
         <div class="map-btns">
-          <a class="if-btn if-btn-secondary if-btn-sm" :href="withBase('/tools/map/ifmap.html')" target="_blank" rel="noopener">↗ {{ pick('新窗口全屏打开', 'Open full window') }}</a>
-          <button type="button" class="if-btn if-btn-primary if-btn-sm" @click="showMap = !showMap">{{ showMap ? pick('收起内嵌工具', 'Collapse map') : pick('在此页内嵌打开', 'Embed on this page') }}</button>
+          <a class="if-btn if-btn-secondary if-btn-sm" :href="withBase('/tools/map/ifmap.html')" target="_blank" rel="noopener" title="Legacy React map tool">↗ {{ pick('旧版工具', 'Legacy tool') }}</a>
+          <a class="if-btn if-btn-primary if-btn-sm" :href="lp('/map/')" target="_blank" rel="noopener">↗ {{ pick('独立页面全屏打开', 'Open standalone page') }}</a>
         </div>
       </div>
 
-      <div v-if="showMap" class="map-frame-wrap">
-        <iframe src="/tools/map/ifmap.html" title="Interactive Fiction Map and Notes Tool" class="map-frame"></iframe>
-      </div>
-      <div v-else class="if-card map-placeholder">
-        <svg width="96" height="68" viewBox="0 0 88 66" fill="none" aria-hidden="true">
-          <rect x="4" y="24" width="24" height="18" rx="3" stroke="var(--if-brand)" stroke-width="1.6" fill="var(--if-surface)"/>
-          <rect x="56" y="4" width="26" height="18" rx="3" stroke="var(--if-amber)" stroke-width="1.6" fill="var(--if-surface)"/>
-          <rect x="56" y="44" width="26" height="18" rx="3" stroke="var(--if-brand)" stroke-width="1.6" fill="var(--if-surface)"/>
-          <path d="M28 33h14V13h14M42 33v20h14" stroke="var(--if-brand)" stroke-width="1.6"/>
-        </svg>
-        <div class="map-ph-text">
-          <h3>Interactive Fiction Map and Notes Tool</h3>
-          <p class="if-muted">{{ pick('点击「在此页内嵌打开」按需加载。手机或平板建议使用「新窗口全屏打开」以获得更宽的画布。也可直接访问：', 'Click “Embed on this page” to load it. On phones and tablets, “Open full window” gives a wider canvas. Direct URL: ') }}<span class="if-mono if-green">/tools/map/ifmap.html</span></p>
-        </div>
-      </div>
+      <MapTool mode="full" />
     </section>
 
     <section class="block-section desktop-tools">
@@ -146,13 +131,6 @@ function domainOf(url: string): string {
 .rogue-domain { width: 100%; font-size: 10px; padding-left: 19px; overflow: hidden; text-overflow: ellipsis; }
 
 .map-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-.map-frame-wrap { border: 1px solid var(--if-line-strong); border-radius: 13px; overflow: hidden; background: #fff; }
-.map-frame { width: 100%; height: 76vh; height: 76dvh; min-height: 620px; border: 0; display: block; }
-.map-placeholder { padding: 30px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
-.map-placeholder svg { flex-shrink: 0; }
-.map-ph-text { flex: 1 1 240px; min-width: 0; }
-.map-placeholder h3 { font-family: "Noto Serif SC", Georgia, serif; font-size: 20px; margin: 0 0 6px; color: var(--if-text); }
-.map-placeholder p { font-size: 13.5px; margin: 0; max-width: 720px; line-height: 1.7; overflow-wrap: anywhere; }
 .tools-strip { padding: 16px 20px; display: flex; align-items: center; flex-wrap: wrap; gap: 14px 18px; font-size: 13px; }
 .desktop-tools { margin-top: 20px; padding-top: 0; border-top: 0; }
 
@@ -160,9 +138,7 @@ function domainOf(url: string): string {
 @media (max-width: 720px) { .auth-grid, .rogue-grid { grid-template-columns: 1fr; } .sec-title { font-size: 22px; } }
 @media (max-width: 480px) {
   .res-col, .authoring-card { padding: 17px 16px; }
-  .map-placeholder { padding: 20px 18px; gap: 14px; }
   .map-btns { width: 100%; }
   .map-btns .if-btn { flex: 1 1 auto; }
-  .map-frame { height: 70dvh; min-height: 520px; }
 }
 </style>

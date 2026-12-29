@@ -14,7 +14,8 @@
 │   ├── lists/index.md                # 榜单与书单页（对应英文入口在 src/en/lists/index.md）
 │   ├── legal/index.md                # 隐私政策、游戏授权清单与侵权下架说明（对应 src/en/legal/）
 │   ├── games/z-machine/zork/index.md # Zork 专架（保留原 URL /games/z-machine/zork/）
-│   ├── play/index.md                 # 在线游玩室（/play/?game=<id> 或 ?hint=<id>）
+│   ├── play/index.md                 # 在线游玩室（/play/?game=<id> 或 ?hint=<id>，内嵌侧边 Vue 地图工具）
+│   ├── map/index.md                  # 独立地图与笔记工具页（对应英文入口在 src/en/map/）
 │   ├── notes/                        # 正式文章与笔记（原 _posts 迁移至此）
 │   ├── guides/index.md               # 手册与创作指南页
 │   └── resources/index.md            # 外链精选、Roguelike 邻接清单与地图工具
@@ -25,13 +26,23 @@
 ├── public/                           # 原样复制到站点根目录的静态资源
 │   ├── games/                        # 本地游戏文件（curated/ 为扩充精选）、说明书与历史档案 → /games/...
 │   ├── docs/guides/                  # 创作手册 PDF/TXT 与速查卡 → /docs/guides/...（URL 不变）
-│   ├── tools/map/ifmap.html          # 迷宫地图工具 → /tools/map/ifmap.html（URL 不变）
+│   ├── tools/map/ifmap.html          # 旧版地图工具（保留原 URL 与旧数据）→ /tools/map/ifmap.html
 │   ├── interpreter/                  # 自托管 Parchment 解释器（含本地 iframe 补丁说明 NOTICE.txt）
 │   ├── CNAME                         # if.kimmy.fun
 │   └── .nojekyll                     # 跳过 GitHub Pages Jekyll 处理
 ├── _drafts/                          # 草稿目录：位于 src/ 之外，不会被构建发布
 └── .github/workflows/deploy.yml      # GitHub Actions 构建与 Pages 部署
 ```
+
+## 地图与笔记工具（Vue）
+
+新版地图工具组件为 `.vitepress/theme/components/MapTool.vue`（纯逻辑在 `.vitepress/theme/utils/mapModel.ts` 与 `mapExport.ts`），有三处展示入口：
+
+- **独立页面**：`/map/` 与 `/en/map/`（也支持顶部导航「地图 / Map」与首页终端 `map` 指令进入）。
+- **游玩页内嵌**：`/play/` 顶部工具条「🗺 地图」展开右侧非覆盖式 Dock（自动压缩 Parchment 列宽而不遮挡其 UI，支持拖拽分隔条调宽，窄屏时展开在 Parchment 正下方并提供快速跳转按钮）；全屏按钮对整个工作区（含展开的地图）生效，全屏内也能开关地图。
+- **资源页内嵌**：`/resources/#map-tool` 直接内嵌新版组件，并可跳转独立页面或旧版 `/tools/map/ifmap.html`（原文件与旧 localStorage 键 `if-map-rooms` 均保留，可一键导入副本）。
+
+核心特性：按 `h j k l y u b n` 八向铺图（`<`/`>` 上下楼层）、名称取顶部输入框值（留空自动 `Room #<自增编号>`，不拼方向词）、拖拽边中点/角上的 8 个手柄拉线连接（拖到空白处直接建新房）、点击连线插入房间、撤销重做、按游戏分图存到 localStorage `ifplay-maps-v2`、导出整张当前层 PNG（2x 清晰度）以及全部楼层的 Markdown / TXT（UTF-8 BOM）笔记、导出/导入兼容旧版 schema 的 JSON。
 
 ## 本地开发
 

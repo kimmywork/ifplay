@@ -8,6 +8,8 @@ import GuidesLibrary from './components/GuidesLibrary.vue'
 import ResourcesPage from './components/ResourcesPage.vue'
 import ListsPage from './components/ListsPage.vue'
 import LegalPage from './components/LegalPage.vue'
+import MapTool from './components/MapTool.vue'
+import MapToolPage from './components/MapToolPage.vue'
 import './style.css'
 
 export default {
@@ -23,5 +25,7 @@ export default {
     ctx.app.component('ResourcesPage', ResourcesPage)
     ctx.app.component('ListsPage', ListsPage)
     ctx.app.component('LegalPage', LegalPage)
+    ctx.app.component('MapTool', MapTool)
+    ctx.app.component('MapToolPage', MapToolPage)
   }
 }

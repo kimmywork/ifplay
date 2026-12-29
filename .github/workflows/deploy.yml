@@ -51,8 +51,12 @@ jobs:
           test -f .vitepress/dist/en/lists/index.html
           test -f .vitepress/dist/legal/index.html
           test -f .vitepress/dist/en/legal/index.html
+          test -f .vitepress/dist/map/index.html
+          test -f .vitepress/dist/en/map/index.html
           test -f .vitepress/dist/interpreter/NOTICE.txt
           test -f .vitepress/dist/og/lists-index.png
+          test -f .vitepress/dist/og/map-index.png
+          test -f .vitepress/dist/og/en-map-index.png
           test -f .vitepress/dist/og/legal-index.png
           test -f .vitepress/dist/og/index.png
           test -f .vitepress/dist/og/en-index.png

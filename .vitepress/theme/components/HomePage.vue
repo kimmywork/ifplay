@@ -95,7 +95,7 @@ function runCommand(raw: string) {
   } else if (lower === 'guides' || lower === 'cd guides') {
     go(lp('/guides/'))
   } else if (lower === 'map') {
-    go(lp('/resources/') + '#map-tool')
+    go(lp('/map/'))
   } else if (lower === 'clear' || lower === 'cls') {
     lines.splice(0)
   } else if (lower === 'xyzzy' || lower === 'plugh') {
@@ -265,7 +265,7 @@ function randomPlay() {
             <a class="workshop-card" :href="lp('/guides/')"><span class="if-mono green-txt">TADS 3</span><h4>{{ pick('面向对象世界', 'Object-oriented worlds') }}</h4><p>{{ pick('adv3 与轻量路线教程本地归档。', 'Local archives for adv3 and lightweight T3 tutorials.') }}</p></a>
             <a class="workshop-card" :href="lp('/guides/')"><span class="if-mono green-txt">THEORY</span><h4>{{ pick('理论与算法', 'Theory & code') }}</h4><p>10 PRINT、IF Theory Reader {{ pick('与超文本模式。', 'and hypertext structures.') }}</p></a>
           </div>
-          <a class="map-banner" :href="lp('/resources/') + '#map-tool'">
+          <a class="map-banner" :href="lp('/map/')">
             <svg width="66" height="54" viewBox="0 0 66 54" fill="none" aria-hidden="true">
               <rect x="3" y="18" width="20" height="16" rx="3" stroke="var(--if-brand)" stroke-width="1.5" fill="var(--if-surface)"/>
               <rect x="43" y="3" width="20" height="16" rx="3" stroke="var(--if-amber)" stroke-width="1.5" fill="var(--if-surface)"/>
@@ -274,7 +274,7 @@ function randomPlay() {
             </svg>
             <div style="flex:1;min-width:0;">
               <h4>{{ pick('迷宫地图与笔记工具', 'Maze Map & Notes Tool') }}</h4>
-              <p>{{ pick('标记房间、方位连接与上下层 Z 轴，数据存在你的浏览器本地。', 'Map rooms, compass exits and Z-levels. Your map stays in your browser’s local storage.') }}</p>
+              <p>{{ pick('hjklyubn 八向画房间、拉线连线、导出 PNG 与笔记；游玩页内也能侧边边玩边画。', 'Draw with hjklyubn, drag handles to link, export PNG & notes — or dock it right beside the game.') }}</p>
             </div>
             <span class="if-mono if-green">→</span>
           </a>

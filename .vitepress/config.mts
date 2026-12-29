@@ -61,6 +61,7 @@ export default defineConfig({
           { text: '游戏库', link: '/games/' },
           { text: '榜单', link: '/lists/' },
           { text: '游玩室', link: '/play/' },
+          { text: '地图', link: '/map/' },
           { text: '笔记', link: '/notes/' },
           { text: '手册', link: '/guides/' },
           { text: '资源与工具', link: '/resources/' }
@@ -115,6 +116,7 @@ export default defineConfig({
           { text: 'Games', link: '/en/games/' },
           { text: 'Lists', link: '/en/lists/' },
           { text: 'Play', link: '/en/play/' },
+          { text: 'Map', link: '/en/map/' },
           { text: 'Notes', link: '/en/notes/' },
           { text: 'Guides', link: '/en/guides/' },
           { text: 'Resources', link: '/en/resources/' }
