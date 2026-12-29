@@ -6,6 +6,8 @@ import StoryPlayer from './components/StoryPlayer.vue'
 import NotesIndex from './components/NotesIndex.vue'
 import GuidesLibrary from './components/GuidesLibrary.vue'
 import ResourcesPage from './components/ResourcesPage.vue'
+import ListsPage from './components/ListsPage.vue'
+import LegalPage from './components/LegalPage.vue'
 import './style.css'
 
 export default {
@@ -19,5 +21,7 @@ export default {
     ctx.app.component('NotesIndex', NotesIndex)
     ctx.app.component('GuidesLibrary', GuidesLibrary)
     ctx.app.component('ResourcesPage', ResourcesPage)
+    ctx.app.component('ListsPage', ListsPage)
+    ctx.app.component('LegalPage', LegalPage)
   }
 }

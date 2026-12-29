@@ -23,6 +23,7 @@ const effectiveSubheading = computed(() => props.subheading || (props.universeOn
 const q = ref('')
 const fmt = ref<'all' | 'Z-machine' | 'Glulx'>('all')
 const series = ref<SeriesId | 'all'>('all')
+const licKind = ref<'all' | 'cc' | 'freeware' | 'commercial'>('all')
 
 const seriesLabels = computed(() => (isEn.value ? SERIES_LABELS_EN : SERIES_LABELS))
 const baseGames = computed(() => (props.universeOnly ? GAMES.filter((g) => g.series !== 'standalone') : GAMES))
@@ -38,6 +39,7 @@ const filtered = computed(() => {
   return baseGames.value.filter((g) => {
     if (fmt.value !== 'all' && g.fmt !== fmt.value) return false
     if (series.value !== 'all' && g.series !== series.value) return false
+    if (licKind.value !== 'all' && g.licenseKind !== licKind.value) return false
     const hay = `${g.title} ${g.author} ${g.desc} ${g.descEn || ''} ${g.tags.join(' ')} ${(g.tagsEn || []).join(' ')}`.toLowerCase()
     if (query && !hay.includes(query)) return false
     return true
@@ -48,6 +50,7 @@ function reset() {
   q.value = ''
   fmt.value = 'all'
   series.value = 'all'
+  licKind.value = 'all'
 }
 
 onMounted(() => {
@@ -69,6 +72,7 @@ onMounted(() => {
       <span class="if-mono if-amber">{{ pick('ZORK 专架', 'ZORK SHELF') }}</span>
       <span class="quick-text">{{ pick('想按时间线浏览 Zork 三部曲、Planetfall、Enchanter、说明书与 InvisiClues？', 'Browse the Zork trilogy, Planetfall, Enchanter, manuals and InvisiClues on one shelf?') }}</span>
       <a :href="lp('/games/z-machine/zork/')" class="if-green quick-link">{{ pick('打开 Zork 专架 →', 'Open the Zork shelf →') }}</a>
+      <a :href="lp('/lists/')" class="if-green quick-link">{{ pick('或看五份榜单 →', 'Or browse rankings →') }}</a>
     </div>
 
     <div class="if-filter-panel">
@@ -89,6 +93,15 @@ onMounted(() => {
         <div class="pill-group">
           <button v-for="s in seriesOptions" :key="s.key" type="button" class="if-fpill" :class="{ active: series === s.key }" @click="series = s.key">{{ s.label }}</button>
         </div>
+      </div>
+      <div v-if="!universeOnly" class="filter-row sub-row">
+        <span class="filter-label">LICENSE</span>
+        <div class="pill-group">
+          <button v-for="l in (['all', 'cc', 'freeware', 'commercial'] as const)" :key="l" type="button" class="if-fpill" :class="{ active: licKind === l }" @click="licKind = l">
+            {{ l === 'all' ? pick('全部授权', 'All licenses') : l === 'cc' ? pick('CC 开放许可', 'CC licensed') : l === 'freeware' ? 'Freeware' : pick('商业 / 未明确', 'Commercial / Unspecified') }}
+          </button>
+        </div>
+        <a :href="lp('/legal/#licenses')" class="lic-hint if-green">{{ pick('授权说明 →', 'About licenses →') }}</a>
       </div>
     </div>
 
@@ -159,6 +172,7 @@ onMounted(() => {
 .pill-group { display: flex; gap: 6px; flex-wrap: wrap; }
 .filter-label { font-family: var(--vp-font-family-mono); font-size: 11.5px; color: var(--if-muted); min-width: 48px; }
 .count-label { font-size: 11.5px; color: var(--if-muted); margin-left: auto; }
+.lic-hint { font-size: 12px; margin-left: auto; }
 
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .game-results { margin-bottom: 52px; }

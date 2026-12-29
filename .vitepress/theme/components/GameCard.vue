@@ -16,6 +16,12 @@ const hint = computed(() => findHintByGame(props.game.id))
 const desc = computed(() => (isEn.value ? props.game.descEn || props.game.desc : props.game.desc))
 const tags = computed(() => (isEn.value ? props.game.tagsEn || props.game.tags : props.game.tags))
 const author = computed(() => (isEn.value ? props.game.authorEn || props.game.author : props.game.author))
+const licenseNote = computed(() => (isEn.value ? props.game.licenseNoteEn || props.game.licenseNote : props.game.licenseNote))
+const licBadgeClass = computed(() => {
+  if (props.game.licenseKind === 'cc') return 'if-pill-green'
+  if (props.game.licenseKind === 'freeware') return 'if-pill-amber'
+  return ''
+})
 
 function onKey(e: KeyboardEvent) {
   if (e.key === 'Escape') showDetail.value = false
@@ -32,6 +38,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     <div class="game-body">
       <div class="game-meta">
         <span class="if-pill if-pill-green">{{ game.ver }}</span>
+        <span v-if="game.license" class="if-pill license-pill" :class="licBadgeClass">{{ game.license }}</span>
         <span class="if-mono muted-meta">{{ game.year }} · {{ game.fmt }}</span>
       </div>
       <h3 class="game-title">{{ game.title }}</h3>
@@ -60,12 +67,28 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             <table class="meta-table">
               <tbody>
                 <tr><td>AUTHOR</td><td>{{ author }}</td></tr>
-                <tr><td>YEAR</td><td>{{ game.year }}</td></tr>
+                <tr><td>YEAR</td><td>{{ game.year }}<template v-if="game.time"> · {{ pick('参考时长', 'Est. time') }} {{ game.time }}</template></td></tr>
                 <tr><td>FORMAT</td><td>{{ game.fmt }} · {{ game.ver }} · {{ game.serial }}</td></tr>
+                <tr>
+                  <td>LICENSE</td>
+                  <td>
+                    <span class="if-pill license-pill" :class="licBadgeClass">{{ game.license || 'Unspecified' }}</span>
+                    <a :href="lp('/legal/#licenses')" class="if-green lic-more">{{ pick('详情', 'Details') }} →</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td>LINKS</td>
+                  <td class="source-links">
+                    <a v-if="game.ifdb" :href="game.ifdb" target="_blank" rel="noopener">IFDB ↗</a>
+                    <a v-if="game.sourceUrl" :href="game.sourceUrl" target="_blank" rel="noopener">{{ pick('下载来源 ↗', 'Source ↗') }}</a>
+                    <a v-if="game.license && game.license.startsWith('CC ')" href="https://creativecommons.org/licenses/" target="_blank" rel="noopener">Creative Commons ↗</a>
+                  </td>
+                </tr>
                 <tr><td>STORY FILE</td><td class="if-mono small-cell">{{ game.story }}</td></tr>
                 <tr v-if="hint"><td>INVISICLUES</td><td><a :href="lp(`/play/?hint=${hint.id}`)" class="if-green">{{ pick('在线打开官方提示程序 →', 'Open official hints online →') }}</a></td></tr>
               </tbody>
             </table>
+            <p v-if="licenseNote" class="license-note">{{ licenseNote }}</p>
             <p v-if="game.v6" class="v6-note">
               {{ pick('这是 V6 图形版 Blorb。浏览器内解释器对 V6 图形的支持有限；如画面异常，建议下载故事文件后用 Frotz 或 Lectrote 运行。', 'This is a V6 graphical Blorb file. Browser V6 graphics support is limited; download the story file and run it in Frotz or Lectrote for full graphics.') }}
             </p>
@@ -120,6 +143,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .small-cell { font-size: 11px; word-break: break-all; }
 .v6-note { font-size: 12.5px; color: var(--if-amber); background: var(--if-amber-soft); padding: 10px 12px; border-radius: 8px; margin-top: 14px; }
 .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+.license-pill { font-size: 10.5px; }
+.lic-more { font-size: 11.5px; margin-left: 8px; white-space: nowrap; }
+.source-links { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.source-links a { color: var(--if-brand); font-size: 12px; white-space: nowrap; }
+.license-note { font-size: 12px; line-height: 1.7; color: var(--if-muted); background: var(--if-surface); border: 1px solid var(--if-line); border-radius: 8px; padding: 10px 12px; margin: 14px 0 0; }
 
 @media (max-width: 640px) {
   .modal-head { padding: 14px 16px; }

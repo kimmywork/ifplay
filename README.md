@@ -10,18 +10,20 @@
 .
 ├── src/                              # VitePress 页面源码（srcDir: 'src'）
 │   ├── index.md                      # 首页（挂载 HomePage.vue，含可交互终端 Hero）
-│   ├── games/index.md                # 游戏库总览
+│   ├── games/index.md                # 游戏库总览（54 部：18 部原有 + 36 部现代必玩扩充）
+│   ├── lists/index.md                # 榜单与书单页（对应英文入口在 src/en/lists/index.md）
+│   ├── legal/index.md                # 隐私政策、游戏授权清单与侵权下架说明（对应 src/en/legal/）
 │   ├── games/z-machine/zork/index.md # Zork 专架（保留原 URL /games/z-machine/zork/）
 │   ├── play/index.md                 # 在线游玩室（/play/?game=<id> 或 ?hint=<id>）
 │   ├── notes/                        # 正式文章与笔记（原 _posts 迁移至此）
 │   ├── guides/index.md               # 手册与创作指南页
 │   └── resources/index.md            # 外链精选、Roguelike 邻接清单与地图工具
-├── src/data/                         # 结构化数据（游戏、提示文件、笔记、手册、外链）
+├── src/data/                         # 结构化数据（games.ts / games-extra.ts / lists.ts / 笔记 / 手册等）
 ├── .vitepress/
 │   ├── config.mts                    # VitePress 配置（srcDir/publicDir/nav/sidebar/search）
-│   └── theme/                        # 自定义「纸页与终端」双主题、Vue 组件与样式
+│   └── theme/                        # 自定义「纸页与终端」双主题、Vue 组件（含 ListsPage / LegalPage / SiteFooter）
 ├── public/                           # 原样复制到站点根目录的静态资源
-│   ├── games/                        # 本地游戏文件、说明书与历史档案 → /games/...
+│   ├── games/                        # 本地游戏文件（curated/ 为扩充精选）、说明书与历史档案 → /games/...
 │   ├── docs/guides/                  # 创作手册 PDF/TXT 与速查卡 → /docs/guides/...（URL 不变）
 │   ├── tools/map/ifmap.html          # 迷宫地图工具 → /tools/map/ifmap.html（URL 不变）
 │   ├── interpreter/                  # 自托管 Parchment 解释器（含本地 iframe 补丁说明 NOTICE.txt）
@@ -50,7 +52,7 @@ npm run docs:preview  # 预览生产构建产物
 
 - **中文（默认 root 语言）**：页面位于 `src/` 根下，访问路径不带前缀（如 `/games/`、`/notes/patterns-of-hypertext.html`）。
 - **English（`en`）**：页面位于 `src/en/` 下，路径自动带 `/en` 前缀（如 `/en/games/`、`/en/notes/patterns-of-hypertext.html`）。
-- 配置在 `.vitepress/config.mts` 的 `locales.root` 与 `locales.en` 中（各自的导航、侧边栏、页脚、目录与内置按钮文案都分开配置）。默认主题会自动渲染语言下拉切换，并保持当前对应页面与查询参数（`/play/?game=zork1` ↔ `/en/play/?game=zork1`）。
+- 配置在 `.vitepress/config.mts` 的 `locales.root` 与 `locales.en` 中（各自的导航、侧边栏与目录文案分开配置；全站自定义页脚由 `SiteFooter.vue` 通过 `Layout.vue` 的 `#layout-bottom` 插槽统一渲染，因此各语言 `themeConfig` 中不再单独配置 `footer`）。默认主题会自动渲染语言下拉切换，并保持当前对应页面与查询参数（`/play/?game=zork1` ↔ `/en/play/?game=zork1`）。
 - **静态资源不分语言**：`public/` 下的游戏文件、PDF 手册、解释器与地图工具始终只有一份，URL 保持原样。
 - 自定义 Vue 组件使用 `.vitepress/theme/i18n.ts` 里的 `useLocale()`：`pick(中文文案, 'English text')` 选择界面文案；`lp('/games/')` 生成带当前语言前缀的页面链接（仅用于站内页面，静态资源请继续用 `withBase(...)`）。
 - 新增页面时记得在 `src/` 与 `src/en/` 各建一份同名 `.md` 入口文件（保证切换语言时对应页存在）；新增笔记时在 `src/notes/<slug>.md` 写中文、在 `src/en/notes/<slug>.md` 写英文，并在 `src/data/notes.ts` 的 `ZH_TEXT` / `EN_TEXT` 中各补一条标题与摘要。
@@ -60,12 +62,14 @@ npm run docs:preview  # 预览生产构建产物
 ### 添加一部游戏
 
 1. 将故事文件（`.z3` / `.z5` / `.z8` / `.zblorb` / `.gblorb` 等）放入 `public/games/...`。建议扩展名统一小写，尽量避免文件名带特殊字符。
-2. 在 `src/data/games.ts` 的 `GAMES` 数组中新增条目：
+2. 在 `src/data/games.ts`（原有/Infocom 作品）或 `src/data/games-extra.ts`（`EXTRA_GAMES` 扩充作品）中新增条目：
    - `id`：站内唯一短 ID（用于 `/play/?game=<id>`）；
    - `story`：以 `/games/` 开头的公开访问路径；
    - `fmt`：`'Z-machine'` 或 `'Glulx'`；`series`：`'zork' | 'planetfall' | 'enchanter' | 'standalone'`；
-   - 可选 `manual`（说明书 PDF 路径）与 `featured: true`（显示在首页精选书架）。
-3. 如有对应的 InvisiClues `.z5` 提示程序，加入 `HINTS` 数组。
+   - **授权字段**：`license`（显示文本，如 `CC BY-SA 4.0` / `Freeware` / `Commercial`）、`licenseKind`（`'cc' | 'freeware' | 'commercial'`，用于游戏库授权筛选与法律页统计；许可未明确的归 `'commercial'` 并在 `licenseNote` 注明 Unspecified）、可选 `licenseNote` / `licenseNoteEn`（弹窗与法律页说明）；
+   - 来源与外链：`ifdb`（IFDB 详情页 URL）与 `sourceUrl`（IF Archive / 作者官网等下载出处 URL）；
+   - 可选 `manual`（说明书 PDF 路径）、`time`（参考时长）与 `featured: true`（显示在首页精选书架）。
+3. 如有对应的 InvisiClues `.z5` 提示程序，加入 `HINTS` 数组。若新作品涉及榜单，在 `src/data/lists.ts` 对应榜单条目中填上 `gameId` 即可自动显示「本站可玩」按钮并计入可玩数。
 
 ### 添加一篇笔记
 

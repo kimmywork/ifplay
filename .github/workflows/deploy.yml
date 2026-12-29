@@ -45,6 +45,15 @@ jobs:
           test -f .vitepress/dist/CNAME
           test -f .vitepress/dist/interpreter/parchment.html
           test -f .vitepress/dist/games/z-machine/zork/zork1-r119-s880429.z3
+          test -f .vitepress/dist/games/curated/spider-and-web.z5
+          test -f .vitepress/dist/games/curated/the-impossible-bottle.zblorb
+          test -f .vitepress/dist/lists/index.html
+          test -f .vitepress/dist/en/lists/index.html
+          test -f .vitepress/dist/legal/index.html
+          test -f .vitepress/dist/en/legal/index.html
+          test -f .vitepress/dist/interpreter/NOTICE.txt
+          test -f .vitepress/dist/og/lists-index.png
+          test -f .vitepress/dist/og/legal-index.png
           test -f .vitepress/dist/og/index.png
           test -f .vitepress/dist/og/en-index.png
 

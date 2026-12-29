@@ -1,5 +1,8 @@
+import { EXTRA_GAMES } from './games-extra'
+
 export type GameFormat = 'Z-machine' | 'Glulx'
 export type SeriesId = 'zork' | 'planetfall' | 'enchanter' | 'standalone'
+export type LicenseKind = 'cc' | 'freeware' | 'commercial'
 
 export interface Game {
   id: string
@@ -12,7 +15,7 @@ export interface Game {
   series: SeriesId
   story: string
   serial: string
-  cover?: 'zork' | 'monkey' | 'anchor' | 'galatea' | 'plain'
+  cover?: string
   glyph?: string
   coverSub?: string
   desc: string
@@ -23,6 +26,14 @@ export interface Game {
   featured?: boolean
   manual?: string
   v6?: boolean
+  /** IFDB / 维基/作者声明对应的简明许可标识，如 CC BY-SA 4.0、Freeware、Commercial */
+  license?: string
+  licenseKind?: LicenseKind
+  licenseNote?: string
+  licenseNoteEn?: string
+  ifdb?: string
+  sourceUrl?: string
+  time?: string
 }
 
 export interface HintItem {
@@ -37,7 +48,7 @@ export const SERIES_LABELS_EN: Record<SeriesId | 'all', string> = {
   zork: 'Zork universe',
   planetfall: 'Planetfall',
   enchanter: 'Enchanter trilogy',
-  standalone: 'Standalone'
+  standalone: 'Modern picks'
 }
 
 export const SERIES_LABELS: Record<SeriesId | 'all', string> = {
@@ -45,10 +56,10 @@ export const SERIES_LABELS: Record<SeriesId | 'all', string> = {
   zork: 'Zork 宇宙',
   planetfall: 'Planetfall',
   enchanter: 'Enchanter 三部曲',
-  standalone: '独立佳作'
+  standalone: '现代佳作'
 }
 
-export const GAMES: Game[] = [
+const ORIGINAL_GAMES: Game[] = [
   {
     id: 'zork1',
     title: 'Zork I: The Great Underground Empire',
@@ -250,14 +261,15 @@ export const GAMES: Game[] = [
     title: 'Zork: The Undiscovered Underground',
     short: 'Undiscovered Underground',
     year: 1997,
-    author: 'Marc Blank · Michael S. Gentry',
+    author: 'Marc Blank · Michael Berlyn',
+    authorEn: 'Marc Blank · Michael Berlyn (programming by Gerry Kevin Wilson)',
     fmt: 'Z-machine',
     ver: 'Z5',
     series: 'zork',
     story: '/games/z-machine/zork/ztuu.z5',
     serial: 'Release 16 · 970828',
-    desc: '两位 Infocom 元老在 1997 年写下的前传短篇，回归纯粹的地下探索。',
-    descEn: 'A 1997 prequel novella by two Infocom veterans, returning to pure underground exploration.',
+    desc: '由 Infocom 元老 Marc Blank 与 Michael Berlyn 编剧、Gerry Kevin Wilson 编程，Activision 于 1997 年免费发布的官方前传短篇。',
+    descEn: 'Written by Infocom veterans Marc Blank and Michael Berlyn, programmed by Gerry Kevin Wilson, and released free by Activision in 1997.',
     tags: ['1997', '回归'],
     tagsEn: ['1997', 'Exploration'],
   },
@@ -364,6 +376,109 @@ export const GAMES: Game[] = [
     tagsEn: ['Magic', 'Hardcore'],
   }
 ]
+
+const ORIGINAL_META: Record<string, Partial<Game>> = {
+  zork1: {
+    license: 'Commercial', licenseKind: 'commercial', ifdb: 'https://ifdb.org/viewgame?id=0dbnusxunq7fw5ro',
+    sourceUrl: 'https://eblong.com/infocom/',
+    licenseNote: '游戏故事文件版权归 Infocom / Microsoft 所有。注意：微软于 2025-11-20 仅将 ZIL 源代码以 MIT 开源，不自动覆盖商业编译文件与商标（详见授权页说明）。',
+    licenseNoteEn: 'Story file © Infocom / Microsoft. Note: Microsoft open-sourced the ZIL source code under MIT on 2025-11-20; this does not automatically license compiled binaries or trademarks (see Legal page).'
+  },
+  zork2: {
+    license: 'Commercial', licenseKind: 'commercial', ifdb: 'https://ifdb.org/viewgame?id=yzzm4puxyjakk8c4',
+    sourceUrl: 'https://eblong.com/infocom/',
+    licenseNote: '版权归 Infocom / Microsoft 所有。ZIL 源代码已于 2025-11 以 MIT 开源，商业编译故事文件与商标仍保留专有权利。',
+    licenseNoteEn: '© Infocom / Microsoft. ZIL source code released under MIT in Nov 2025; compiled story files and trademarks remain proprietary.'
+  },
+  zork3: {
+    license: 'Commercial', licenseKind: 'commercial', ifdb: 'https://ifdb.org/viewgame?id=vrsot1zgy1wfcdru',
+    sourceUrl: 'https://eblong.com/infocom/',
+    licenseNote: '版权归 Infocom / Microsoft 所有。ZIL 源代码已于 2025-11 以 MIT 开源，商业编译故事文件与商标仍保留专有权利。',
+    licenseNoteEn: '© Infocom / Microsoft. ZIL source code released under MIT in Nov 2025; compiled story files and trademarks remain proprietary.'
+  },
+  zdungeon: {
+    license: 'Non-commercial freeware', licenseKind: 'freeware', ifdb: 'https://ifdb.org/viewgame?id=4gxk83ja4twckm6j',
+    sourceUrl: 'https://www.ifwiki.org/Dungeon',
+    licenseNote: '1977–1979 大型机原版 Dungeon 按传统允许非商业自由使用、禁止商业使用（本站为 Z5 重编译版本）。',
+    licenseNoteEn: 'Original 1977–1979 mainframe Dungeon is traditionally free for non-commercial use and prohibited for commercial use (hosting a Z5 recompilation).'
+  },
+  zork0: {
+    license: 'Commercial', licenseKind: 'commercial', ifdb: 'https://ifdb.org/viewgame?id=17coplfu323xif76', sourceUrl: 'https://eblong.com/infocom/'
+  },
+  beyond: {
+    license: 'Commercial', licenseKind: 'commercial', ifdb: 'https://ifdb.org/viewgame?id=9h6o1charof548ii', sourceUrl: 'https://eblong.com/infocom/'
+  },
+  minizork: {
+    license: 'Promo freeware', licenseKind: 'freeware',
+    licenseNote: 'Infocom 官方发行的免费压缩试玩版（Sampler），底层游戏版权仍归原权利人所有。',
+    licenseNoteEn: 'Official free sampler edition condensed by Infocom; underlying game copyright remains with its owner.'
+  },
+  minizork2: {
+    license: 'Unspecified', licenseKind: 'commercial', sourceUrl: 'https://www.ifwiki.org/Mini_Zork',
+    licenseNote: '2021 年社区重编译版本，未单独声明开放授权；底层 Infocom 内容版权归原权利人所有。适用侵权下架机制。',
+    licenseNoteEn: '2021 community recompilation without a separate open license; underlying Infocom content remains proprietary. Subject to takedown.'
+  },
+  ztuu: {
+    license: 'Freeware', licenseKind: 'freeware', ifdb: 'https://ifdb.org/viewgame?id=40hswtkhap88gzvn',
+    sourceUrl: 'https://www.ifwiki.org/Zork:_The_Undiscovered_Underground',
+    licenseNote: '1997 年 Activision 为宣传《Zork: Grand Inquisitor》官方免费发布的游戏（IFWiki / MobyGames 标注 Freeware），版权归原权利人所有。',
+    licenseNoteEn: 'Released free by Activision in 1997 as a promotional prequel (listed Freeware on IFWiki/MobyGames); copyright remains with the rights holder.'
+  },
+  zorkian: {
+    license: 'Unspecified', licenseKind: 'commercial',
+    licenseNote: '社区同人致敬作品，作者许可条款未明确声明。非商业收藏展示，权利人提出异议即予下架。',
+    licenseNoteEn: 'Community fan tribute; license terms are not explicitly stated. Shown non-commercially and removed upon rights-holder request.'
+  },
+  planetfall: {
+    license: 'Commercial', licenseKind: 'commercial', ifdb: 'https://ifdb.org/viewgame?id=xe6kb3cuqwie2q38', sourceUrl: 'https://eblong.com/infocom/'
+  },
+  stationfall: {
+    license: 'Commercial', licenseKind: 'commercial', ifdb: 'https://ifdb.org/viewgame?id=9nlbhqnlyb169uge', sourceUrl: 'https://eblong.com/infocom/'
+  },
+  enchanter: {
+    license: 'Commercial', licenseKind: 'commercial', ifdb: 'https://ifdb.org/viewgame?id=vu4xhul3abknifcr', sourceUrl: 'https://eblong.com/infocom/'
+  },
+  sorcerer: {
+    license: 'Commercial', licenseKind: 'commercial', ifdb: 'https://ifdb.org/viewgame?id=lidg5nx9ig0bwk55', sourceUrl: 'https://eblong.com/infocom/'
+  },
+  spellbreaker: {
+    license: 'Commercial', licenseKind: 'commercial', ifdb: 'https://ifdb.org/viewgame?id=wqsmrahzozosu3r', sourceUrl: 'https://eblong.com/infocom/'
+  },
+  monkey: {
+    license: 'CC BY-SA 4.0', licenseKind: 'cc', ifdb: 'https://ifdb.org/viewgame?id=aearuuxv83plclpl',
+    sourceUrl: 'https://www.ifwiki.org/Counterfeit_Monkey',
+    licenseNote: '原作者 Emily Short 采用 Creative Commons Attribution-ShareAlike 4.0 许可。本站分发未经修改的原始游戏文件并署名作者。',
+    licenseNoteEn: 'Released by Emily Short under Creative Commons Attribution-ShareAlike 4.0. Hosted here unmodified with attribution.'
+  },
+  galatea: {
+    license: 'CC BY-NC-ND 3.0', licenseKind: 'cc', ifdb: 'https://ifdb.org/viewgame?id=urxrv27t7qtu52lb',
+    sourceUrl: 'https://www.ifwiki.org/Galatea',
+    licenseNote: 'IFDB 标注为 Freeware；维基资料记载其源码/发布许可为 CC BY-NC-ND 3.0 US（非商业、禁止演绎修改）。本站非商业且原样未修改分发。',
+    licenseNoteEn: 'Listed Freeware on IFDB; Wikipedia records CC BY-NC-ND 3.0 US (non-commercial, no derivatives). Hosted unmodified and non-commercially here.'
+  },
+  anchorhead: {
+    license: 'Freeware', licenseKind: 'freeware', ifdb: 'https://ifdb.org/viewgame?id=op0uw1gn1tjqmjt7',
+    sourceUrl: 'https://www.ifwiki.org/Anchorhead',
+    licenseNote: '本站托管的是 1999 年免费发布的原始 Z-code 版（IFDB 标注 Freeware），与 2018 年另行发售的商业彩绘重制版无关。',
+    licenseNoteEn: 'Hosts the original 1999 free Z-code release (Freeware on IFDB), unrelated to the separate commercial 2018 illustrated remake.'
+  }
+}
+
+const ENRICHED_ORIGINAL = ORIGINAL_GAMES.map((g) => ({ ...g, ...(ORIGINAL_META[g.id] || {}) }))
+
+// 排列顺序：前 4 部精选 → 新增现代必玩头部 → 其余 Infocom/Zork 经典 → 其余扩充佳作
+const LEAD_ORIGINAL_IDS = new Set(['zork1', 'monkey', 'anchorhead', 'galatea'])
+const TOP_NEW_IDS = new Set([
+  'spiderweb', 'lostpig', 'photopia', 'impossiblebottle', 'wizardsniffer', 'gostak', 'eatme', 'curses',
+  'superluminal', 'suvehnux', 'coloratura', 'violet', 'dreamhold', 'slouching', 'vespers', 'allroads',
+  'savoirfaire', 'shade', 'sofar', 'cragnemanor', 'bluelacuna', 'makeitgood', 'aisle', 'nine05'
+])
+const leadOriginal = ENRICHED_ORIGINAL.filter((g) => LEAD_ORIGINAL_IDS.has(g.id))
+const restOriginal = ENRICHED_ORIGINAL.filter((g) => !LEAD_ORIGINAL_IDS.has(g.id))
+const topExtra = EXTRA_GAMES.filter((g) => TOP_NEW_IDS.has(g.id))
+const restExtra = EXTRA_GAMES.filter((g) => !TOP_NEW_IDS.has(g.id))
+
+export const GAMES: Game[] = [...leadOriginal, ...topExtra, ...restOriginal, ...restExtra]
 
 export const HINTS: HintItem[] = [
   { id: 'zork1inv', title: 'InvisiClues — Zork I', gameId: 'zork1', story: '/games/z-machine/zork/Invisiclues/zork1inv.z5' },

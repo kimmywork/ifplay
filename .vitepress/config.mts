@@ -59,6 +59,7 @@ export default defineConfig({
         nav: [
           { text: '首页', link: '/' },
           { text: '游戏库', link: '/games/' },
+          { text: '榜单', link: '/lists/' },
           { text: '游玩室', link: '/play/' },
           { text: '笔记', link: '/notes/' },
           { text: '手册', link: '/guides/' },
@@ -86,10 +87,6 @@ export default defineConfig({
           ]
         },
         outline: { level: [2, 3], label: '本页目录' },
-        footer: {
-          message: 'Words into worlds. · Built with VitePress · Interpreter by Parchment',
-          copyright: "© Kimmy · IFplay — Kimmy's IF Collection"
-        },
         docFooter: { prev: '上一篇', next: '下一篇' },
         darkModeSwitchLabel: '外观',
         lightModeSwitchTitle: '切换到暖纸手稿模式',
@@ -116,6 +113,7 @@ export default defineConfig({
         nav: [
           { text: 'Home', link: '/en/' },
           { text: 'Games', link: '/en/games/' },
+          { text: 'Lists', link: '/en/lists/' },
           { text: 'Play', link: '/en/play/' },
           { text: 'Notes', link: '/en/notes/' },
           { text: 'Guides', link: '/en/guides/' },
@@ -143,10 +141,6 @@ export default defineConfig({
           ]
         },
         outline: { level: [2, 3], label: 'On this page' },
-        footer: {
-          message: 'Words into worlds. · Built with VitePress · Interpreter by Parchment',
-          copyright: "© Kimmy · IFplay — Kimmy's IF Collection"
-        },
         docFooter: { prev: 'Previous', next: 'Next' },
         darkModeSwitchLabel: 'Appearance',
         lightModeSwitchTitle: 'Switch to warm paper theme',

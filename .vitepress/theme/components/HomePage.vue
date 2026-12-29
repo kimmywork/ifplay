@@ -62,7 +62,8 @@ function runCommand(raw: string) {
     push(en
       ? `Available commands:
   <b class="tamber">look</b>       Inspect this reading room
-  <b class="tamber">games</b>      Open the game library (18 local titles)
+  <b class="tamber">games</b>      Open the game library (${GAMES.length} local titles)
+  <b class="tamber">lists</b>      Open curated rankings & reading lists (Top 50 / IFComp / XYZZY)
   <b class="tamber">notes</b>      List field notes on narrative and hypertext
   <b class="tamber">guides</b>     Open the authoring manual library
   <b class="tamber">play zork</b>  Play Zork I directly (also play monkey / anchor / galatea)
@@ -71,13 +72,17 @@ function runCommand(raw: string) {
   <b class="tamber">clear</b>      Clear the terminal`
       : `可用指令：
   <b class="tamber">look</b>       查看这间藏书室
-  <b class="tamber">games</b>      前往游戏库（18 部本地馆藏）
+  <b class="tamber">games</b>      前往游戏库（${GAMES.length} 部本地馆藏）
+  <b class="tamber">lists</b>      打开榜单与书单（Top 50 / IFComp / XYZZY 等）
   <b class="tamber">notes</b>      浏览叙事与超文本笔记
   <b class="tamber">guides</b>     打开引擎创作手册库
   <b class="tamber">play zork</b>  直接开始游玩 Zork I（也可 play monkey / anchor / galatea）
   <b class="tamber">random</b>     随机挑一部作品开玩
   <b class="tamber">map</b>        打开迷宫地图与笔记工具
   <b class="tamber">clear</b>      清屏`)
+  } else if (lower === 'lists' || lower === 'rankings' || lower === 'top') {
+    push(en ? 'Opening the curated rankings board…' : '正在打开榜单墙……')
+    go(lp('/lists/'))
   } else if (lower === 'look' || lower === 'l' || lower === 'ls') {
     push(en
       ? `<span class="troom">The Reading Room</span>\nBookshelves line the walls beneath a map of the Great Underground Empire. A terminal flickers in the corner.\nObvious exits: <a class="tlink" href="${lp('/games/')}">game shelf</a> (east), <a class="tlink" href="${lp('/notes/')}">notes desk</a> (north), <a class="tlink" href="${lp('/guides/')}">workshop</a> (south).`
@@ -211,6 +216,19 @@ function randomPlay() {
         <div class="grid-4">
           <GameCard v-for="g in featured" :key="g.id" :game="g" />
         </div>
+      </div>
+    </section>
+
+    <section class="if-section lists-strip-sec">
+      <div class="if-wrap">
+        <a class="lists-strip" :href="lp('/lists/')">
+          <div class="lists-strip-main">
+            <div class="if-eyebrow" style="margin-bottom:8px;">RANKINGS &amp; LISTS · TOP 50 / IFComp / XYZZY</div>
+            <h2 class="lists-strip-title">{{ pick('不知道下一部玩什么？看五份公认榜单。', 'Not sure what to play next? Start with five trusted lists.') }}</h2>
+            <p class="lists-strip-sub">{{ pick('2023 IF Top 50 社区票选 · IFComp 历届冠军 · XYZZY 最佳游戏 · Emily Short 与 Zarf 推荐书单。全部注明出处，本地可玩作品一键开玩。', '2023 IF Top 50 community poll · IFComp winners · XYZZY Best Game · curated picks from Emily Short and Zarf — sources cited, one-click play for hosted titles.') }}</p>
+          </div>
+          <span class="if-btn if-btn-primary lists-strip-btn">{{ pick('打开榜单', 'Explore lists') }} →</span>
+        </a>
       </div>
     </section>
 
@@ -361,6 +379,24 @@ function randomPlay() {
 .quote-bar { border-top: 1px solid var(--if-line); padding: 34px 0 44px; text-align: center; }
 .quote-bar blockquote { font-family: "Noto Serif SC", Georgia, serif; font-style: italic; font-size: 16px; margin: 0 0 8px; color: var(--if-text-soft); }
 .quote-cite { font-size: 11px; color: var(--if-muted); }
+
+.lists-strip-sec { padding: 10px 0 46px; border-top: 0; }
+.lists-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px 28px; flex-wrap: wrap;
+  background: linear-gradient(120deg, var(--if-brand-soft), transparent 72%), var(--if-surface);
+  border: 1px solid var(--if-line-strong); border-radius: 14px; padding: 24px 28px;
+  text-decoration: none !important; color: var(--if-text); transition: border-color .2s;
+}
+.lists-strip:hover { border-color: var(--if-brand); }
+.lists-strip-main { flex: 1; min-width: 240px; }
+.lists-strip-title { font-family: "Noto Serif SC", Georgia, serif; font-size: 22px; margin: 0 0 8px; color: var(--if-text); letter-spacing: -0.01em; }
+.lists-strip-sub { font-size: 13px; line-height: 1.75; color: var(--if-muted); margin: 0; }
+.lists-strip-btn { flex-shrink: 0; white-space: nowrap; }
+@media (max-width: 640px) {
+  .lists-strip { padding: 18px 16px; }
+  .lists-strip-title { font-size: 19px; }
+  .lists-strip-btn { width: 100%; }
+}
 
 @media (max-width: 1080px) {
   .hero-grid { grid-template-columns: 1fr; gap: 34px; }
