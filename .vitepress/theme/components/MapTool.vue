@@ -1239,8 +1239,8 @@ defineExpose({ fitView, handleDirection })
                     :data-handle="h.dirCode"
                     @pointerdown.stop="startHandleDrag(r, h.dirCode, $event)"
                   >
-                    <circle class="mt-handle-hit" :cx="h.cx" :cy="h.cy" r="14" />
-                    <circle class="mt-handle" :cx="h.cx" :cy="h.cy" r="6" />
+                    <circle class="mt-handle-hit" :cx="h.cx + ROOM_W / 2" :cy="h.cy + ROOM_H / 2" r="14" />
+                    <circle class="mt-handle" :cx="h.cx + ROOM_W / 2" :cy="h.cy + ROOM_H / 2" r="6" />
                   </g>
                 </g>
               </g>
