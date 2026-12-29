@@ -4,9 +4,9 @@ import {
   DIR_META, HANDLES, KEY_TO_DIR, LEGACY_DISMISS_KEY, LEGACY_STORAGE_KEY, MAP_STORAGE_KEY,
   ROOM_H, ROOM_W, allocateRoomName, clamp, cloneDoc, connectRooms, createEmptyMap,
   computeVisualEdges, disconnectRooms, findFreeSpot, insertRoomBetween, makeId,
-  nextAvailableRoomNum, overlapsRoom, parseImportedMapJson, removeRoomFromDoc,
-  sanitizeMapDoc, sanitizeRooms, serializeLegacyRooms, snap, stepDirection, wrapRoomName,
-  type DirCode, type MapDoc, type MapRoom, type VisualEdge
+  nextAvailableRoomNum, nextOccupiedLayer, overlapsRoom, parseImportedMapJson, pickExtremalRoom, planRoomDeletion,
+  fuzzyFilterRooms, sanitizeMapDoc, sanitizeRooms, serializeLegacyRooms, snap, stepDirection, wrapRoomName,
+  type DeletionOutcome, type DirCode, type MapDoc, type MapRoom, type VisualEdge
 } from '../utils/mapModel'
 import { downloadBlob, downloadMapPng, downloadNotes } from '../utils/mapExport'
 import { useLocale } from '../i18n'
@@ -43,6 +43,16 @@ const autoFocusName = ref(false)
 const bidirectionalLinks = ref(true)
 const afterCreatePending = ref(false)
 const confirmDelete = ref(false)
+const deletePlan = ref<DeletionOutcome | null>(null)
+const noteDraftOpen = ref(false)
+const noteDraft = ref('')
+const noteInputRef = ref<HTMLTextAreaElement | null>(null)
+const gotoOpen = ref(false)
+const gotoQuery = ref('')
+const gotoActiveIdx = ref(0)
+const gotoInputRef = ref<HTMLInputElement | null>(null)
+const flashCrossExits = ref(false)
+let flashTimer: ReturnType<typeof setTimeout> | null = null
 const showHelp = ref(false)
 const isInteracting = ref(false)
 
@@ -478,28 +488,172 @@ function jumpToExitTarget(targetId: string) {
   selectedEdge.value = null
 }
 
+function closeDeleteConfirm() {
+  if (deleteTimer) clearTimeout(deleteTimer)
+  confirmDelete.value = false
+  deletePlan.value = null
+}
+
 function askDeleteRoom() {
-  if (!selectedRoom.value) return
-  if (!confirmDelete.value) {
-    confirmDelete.value = true
-    if (deleteTimer) clearTimeout(deleteTimer)
-    deleteTimer = setTimeout(() => { confirmDelete.value = false }, 3500)
+  const r = selectedRoom.value
+  if (!r) return
+  if (confirmDelete.value && deletePlan.value && deletePlan.value.tier !== 'blocked') {
+    executeConfirmedDelete()
     return
   }
+  const plan = planRoomDeletion(doc.value, r.id)
+  confirmDelete.value = true
+  deletePlan.value = plan
+  selectedEdge.value = null
+  if (deleteTimer) clearTimeout(deleteTimer)
+  deleteTimer = setTimeout(() => closeDeleteConfirm(), 12000)
+}
+
+function executeConfirmedDelete() {
+  if (!confirmDelete.value || !deletePlan.value || deletePlan.value.tier === 'blocked') return
+  const r = selectedRoom.value
+  if (!r) { closeDeleteConfirm(); return }
+  const out = planRoomDeletion(doc.value, r.id)
+  if (!out.removed) { deletePlan.value = out; return }
   pushHistory()
-  const rid = selectedRoom.value.id
-  applyResultDoc(removeRoomFromDoc(doc.value, rid))
-  const visible = doc.value.rooms.filter((r) => r.z === doc.value.viewLayer)
-  selectedId.value = visible[0]?.id ?? doc.value.rooms[0]?.id ?? null
-  confirmDelete.value = false
-  showToast(pick('已删除房间及相关连线（可撤销）', 'Room and its links removed (undoable)'))
+  applyResultDoc(out.nextDoc)
+  selectedId.value = out.nextSelectedId
+  closeDeleteConfirm()
+  if (out.changedLayer) nextTick(fitView)
+  else if (out.nextSelectedId) scheduleEnsureVisible(out.nextSelectedId)
+  if (out.bridged) {
+    showToast(pick(`已删除「${r.name}」，并自动连通「${out.bridgeUName}」⇄「${out.bridgeDName}」（可撤销）`, `Deleted "${r.name}" and bridged "${out.bridgeUName}" ↔ "${out.bridgeDName}" (undoable)`))
+  } else {
+    showToast(pick(`已删除「${r.name}」及相关连线（可撤销 Ctrl+Z）`, `Deleted "${r.name}" and its links (Ctrl+Z to undo)`))
+  }
+  focusMapRoot()
+}
+
+function jumpToCrossExits() {
+  closeDeleteConfirm()
+  flashCrossExits.value = true
+  if (flashTimer) clearTimeout(flashTimer)
+  flashTimer = setTimeout(() => { flashCrossExits.value = false }, 2600)
+  nextTick(() => {
+    const chip = rootRef.value?.querySelector('.mt-exit-chip[data-cross="1"]')
+    chip?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  })
+  showToast(pick('请在右侧出口列表删除部分跨层出口后再删除该房间', 'Remove some cross-layer exits in the list first, then delete the room'))
+  focusMapRoot()
+}
+
+function centerOnRoom(r: MapRoom | null | undefined) {
+  if (!r) { fitView(); return }
+  if (doc.value.viewLayer !== r.z) doc.value.viewLayer = r.z
+  selectedId.value = r.id
+  panX.value = -r.x * zoom.value
+  panY.value = -r.y * zoom.value
+}
+
+function focusMapRoot() {
+  nextTick(() => {
+    mapActive.value = true
+    rootRef.value?.focus({ preventScroll: true })
+  })
 }
 
 function editSelectedName() {
+  if (!selectedRoom.value) return
   nextTick(() => {
-    roomNameEditRef.value?.focus()
+    roomNameEditRef.value?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    roomNameEditRef.value?.focus({ preventScroll: true })
     roomNameEditRef.value?.select()
   })
+}
+
+function onRoomNameEditDone() {
+  roomNameEditRef.value?.blur()
+  focusMapRoot()
+}
+
+const gotoResults = computed(() => fuzzyFilterRooms(doc.value.rooms, gotoQuery.value).slice(0, 30))
+
+watch(gotoQuery, () => { gotoActiveIdx.value = 0 })
+
+function closeOtherPopups() {
+  closeDeleteConfirm()
+  noteDraftOpen.value = false
+  gotoOpen.value = false
+}
+
+function openNoteDraft() {
+  if (!selectedRoom.value) return
+  closeOtherPopups()
+  showHelp.value = false
+  noteDraft.value = ''
+  noteDraftOpen.value = true
+  nextTick(() => noteInputRef.value?.focus())
+}
+
+function saveNoteDraft() {
+  if (!noteDraftOpen.value) return
+  const txt = noteDraft.value.trim()
+  const r = selectedRoom.value
+  noteDraftOpen.value = false
+  noteDraft.value = ''
+  if (txt && r) {
+    pushHistory()
+    r.notes = r.notes.trim() ? r.notes.replace(/\s+$/, '') + '\n\n' + txt : txt
+    doc.value.updatedAt = Date.now()
+    showToast(pick(`已为「${r.name}」追加一条笔记`, `Added a note to "${r.name}"`))
+  } else {
+    showToast(pick('笔记为空，已取消', 'Empty note — cancelled'))
+  }
+  focusMapRoot()
+}
+
+function cancelNoteDraft() {
+  noteDraftOpen.value = false
+  noteDraft.value = ''
+  focusMapRoot()
+}
+
+function openGoto() {
+  closeOtherPopups()
+  showHelp.value = false
+  gotoQuery.value = ''
+  gotoActiveIdx.value = 0
+  gotoOpen.value = true
+  nextTick(() => gotoInputRef.value?.focus())
+}
+
+function closeGoto(restoreFocus = true) {
+  gotoOpen.value = false
+  gotoQuery.value = ''
+  if (restoreFocus) focusMapRoot()
+}
+
+function gotoMove(delta: number) {
+  const n = gotoResults.value.length
+  if (!n) return
+  gotoActiveIdx.value = ((gotoActiveIdx.value + delta) % n + n) % n
+}
+
+function jumpToGotoRoom(r?: MapRoom) {
+  const target = r || gotoResults.value[gotoActiveIdx.value]
+  if (!target) return
+  closeGoto(false)
+  selectedEdge.value = null
+  nextTick(() => {
+    centerOnRoom(target)
+    focusMapRoot()
+  })
+  showToast(pick(`已跳转到 L${target.z}「${target.name}」`, `Jumped to L${target.z} "${target.name}"`))
+}
+
+function jumpExtremal(side: 'top' | 'left' | 'bottom' | 'right') {
+  const target = pickExtremalRoom(visibleRooms.value, side, selectedId.value)
+  if (!target) { showToast(pick('当前楼层还没有房间', 'No rooms on this floor')); return }
+  selectedId.value = target.id
+  centerOnRoom(target)
+  const labelZh = { top: '最上方', left: '最左侧', bottom: '最下方', right: '最右侧' }[side]
+  const labelEn = { top: 'Topmost', left: 'Leftmost', bottom: 'Bottommost', right: 'Rightmost' }[side]
+  showToast(pick(`已跳到${labelZh}房间「${target.name}」`, `${labelEn}: "${target.name}"`))
 }
 
 // ---------------------------------------------------------------------------
@@ -758,7 +912,14 @@ function changeViewLayer(z: number) {
 }
 
 function stepLayer(delta: number) {
-  changeViewLayer(doc.value.viewLayer + delta)
+  const nz = nextOccupiedLayer(doc.value.rooms, doc.value.viewLayer, delta)
+  if (nz === null) {
+    showToast(delta > 0
+      ? pick(`已是最高有房间的楼层（L${doc.value.viewLayer}），按 > 可建更高层`, `Highest floor with rooms (L${doc.value.viewLayer}). Press > to build higher.`)
+      : pick(`已是最低有房间的楼层（L${doc.value.viewLayer}），按 < 可建更低层`, `Lowest floor with rooms (L${doc.value.viewLayer}). Press < to build lower.`))
+    return
+  }
+  changeViewLayer(nz)
 }
 
 // ---------------------------------------------------------------------------
@@ -831,10 +992,44 @@ const hotkeyLabel = computed(() => {
   return pick('方向键就绪 hjklyubn', 'Hotkeys ready: hjklyubn')
 })
 
+const PAN_STEP = 70
+
 function onKeydown(e: KeyboardEvent) {
+  // Never intercept IME composition (Chinese/Japanese input candidates).
+  if (e.isComposing || (e as KeyboardEvent & { keyCode?: number }).keyCode === 229) return
+
+  // ---- Modal / popup layer priority (only inside the map area) ----
+  if (confirmDelete.value && deletePlan.value) {
+    if (e.key === 'Escape') { e.preventDefault(); closeDeleteConfirm(); return }
+    if ((e.key === 'Enter' || e.key === 'Delete') && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault()
+      e.stopPropagation()
+      executeConfirmedDelete()
+    }
+    return
+  }
+  if (noteDraftOpen.value) {
+    if (e.key === 'Escape') { e.preventDefault(); cancelNoteDraft(); return }
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveNoteDraft(); return }
+    return
+  }
+  if (gotoOpen.value) {
+    if (e.key === 'Escape') { e.preventDefault(); closeGoto(); return }
+    if (e.key === 'ArrowDown') { e.preventDefault(); gotoMove(1); return }
+    if (e.key === 'ArrowUp') { e.preventDefault(); gotoMove(-1); return }
+    if (e.key === 'Enter') { e.preventDefault(); jumpToGotoRoom(); return }
+    return
+  }
+  if (showHelp.value) {
+    if (e.key === 'Escape' || e.key === '?') { e.preventDefault(); showHelp.value = false }
+    return
+  }
+
   // Allow Esc to blur focused input and return keyboard control to map.
   if (e.key === 'Escape' && isTextInput(document.activeElement)) {
     (document.activeElement as HTMLElement).blur()
+    mapActive.value = true
+    rootRef.value?.focus({ preventScroll: true })
     return
   }
 
@@ -852,25 +1047,38 @@ function onKeydown(e: KeyboardEvent) {
     redo()
     return
   }
+
+  const code = e.code || ''
+
+  // Extremal room jump: Shift+WASD or Alt/Option+WASD (physical key codes -> immune to capitals & Mac ∑/å/ß chars).
+  const extMap: Record<string, 'top' | 'left' | 'bottom' | 'right'> = { KeyW: 'top', KeyA: 'left', KeyS: 'bottom', KeyD: 'right' }
+  if ((e.shiftKey || e.altKey) && !e.ctrlKey && !e.metaKey && extMap[code]) {
+    e.preventDefault()
+    jumpExtremal(extMap[code])
+    return
+  }
+
   if (e.ctrlKey || e.metaKey || e.altKey) return
 
   if (e.key === 'Escape') {
     if (linkDrag.value) onLinkDragCancel()
     selectedEdge.value = null
-    showHelp.value = false
-    confirmDelete.value = false
+    closeDeleteConfirm()
+    noteDraftOpen.value = false
+    gotoOpen.value = false
     return
   }
-  if (e.key === '?') {
-    showHelp.value = !showHelp.value
+  if (e.key === '?' || (code === 'Slash' && e.shiftKey)) {
+    e.preventDefault()
+    showHelp.value = true
     return
   }
-  if (e.key === 'PageUp') {
+  if (e.key === 'PageUp' || e.key === ']') {
     e.preventDefault()
     stepLayer(1)
     return
   }
-  if (e.key === 'PageDown') {
+  if (e.key === 'PageDown' || e.key === '[') {
     e.preventDefault()
     stepLayer(-1)
     return
@@ -886,10 +1094,65 @@ function onKeydown(e: KeyboardEvent) {
     return
   }
 
-  const dc = KEY_TO_DIR[e.key.toLowerCase()]
-  if (dc) {
+  // Pan viewport with arrow keys or WASD (does NOT move selection).
+  const panMap: Record<string, [number, number]> = {
+    ArrowUp: [0, 1], KeyW: [0, 1],
+    ArrowDown: [0, -1], KeyS: [0, -1],
+    ArrowLeft: [1, 0], KeyA: [1, 0],
+    ArrowRight: [-1, 0], KeyD: [-1, 0]
+  }
+  const pk = panMap[e.key] || panMap[code]
+  if (pk) {
     e.preventDefault()
-    handleDirection(dc)
+    panX.value += pk[0] * PAN_STEP
+    panY.value += pk[1] * PAN_STEP
+    return
+  }
+
+  // Zoom with = / -
+  if (e.key === '=' || e.key === '+' || code === 'Equal' || code === 'NumpadAdd') {
+    e.preventDefault()
+    zoomBy(1.15)
+    return
+  }
+  if (e.key === '-' || e.key === '_' || code === 'Minus' || code === 'NumpadSubtract') {
+    e.preventDefault()
+    zoomBy(1 / 1.15)
+    return
+  }
+  if (e.key === ' ' || code === 'Space') {
+    e.preventDefault()
+    centerOnRoom(selectedRoom.value)
+    return
+  }
+  if (e.key === 'Enter') {
+    e.preventDefault()
+    editSelectedName()
+    return
+  }
+  // Mac main-key "delete" emits Backspace; full-size/Mac Fn+Delete emits Delete. Support both on canvas only.
+  if (e.key === 'Delete' || e.key === 'Backspace') {
+    e.preventDefault()
+    askDeleteRoom()
+    return
+  }
+  if (e.key === "'" || code === 'Quote') {
+    e.preventDefault()
+    openNoteDraft()
+    return
+  }
+  if (code === 'KeyG') {
+    e.preventDefault()
+    openGoto()
+    return
+  }
+
+  if (!e.shiftKey) {
+    const dc = KEY_TO_DIR[e.key.toLowerCase()]
+    if (dc) {
+      e.preventDefault()
+      handleDirection(dc)
+    }
   }
 }
 
@@ -994,6 +1257,7 @@ onBeforeUnmount(() => {
   if (resizeObserver) resizeObserver.disconnect()
   if (saveTimer) { clearTimeout(saveTimer); saveNow() }
   if (deleteTimer) clearTimeout(deleteTimer)
+  if (flashTimer) clearTimeout(flashTimer)
   if (toastTimer) clearTimeout(toastTimer)
   cleanupLinkDragListeners()
   window.removeEventListener('pointermove', onRoomDragMove)
@@ -1076,8 +1340,8 @@ defineExpose({ fitView, handleDirection })
           type="text"
           :placeholder="namePlaceholder"
           :title="pick('填好后按方向键建房间；留空则自动用 Room #编号，绝不拼接方向词。回车确认并返回画布。', 'Fill in and press a direction key; leave blank for Room #num. Never appends direction words. Enter returns to canvas.')"
-          @keydown.enter="onNameEnter"
-          @keydown.esc="onNameEscape"
+          @keydown.enter.stop="onNameEnter"
+          @keydown.esc.stop="onNameEscape"
         />
       </div>
       <div class="mt-undo-group">
@@ -1266,20 +1530,123 @@ defineExpose({ fitView, handleDirection })
           <div v-if="toastMsg" class="mt-toast" role="status">{{ toastMsg }}</div>
 
           <!-- Help card overlay inside map canvas only -->
-          <div v-if="showHelp" class="mt-help-card">
+          <div v-if="showHelp" class="mt-help-card" data-testid="help-panel" @pointerdown.stop>
             <div class="mt-help-head">
               <strong>{{ pick('快捷键与鼠标操作', 'Keyboard & Mouse Guide') }}</strong>
               <button type="button" @click="showHelp = false">✕</button>
             </div>
-            <ul>
-              <li><kbd>k</kbd><kbd>j</kbd><kbd>h</kbd><kbd>l</kbd> {{ pick('南/北以外：k=北 j=南 h=西 l=东', 'k=North, j=South, h=West, l=East') }}</li>
-              <li><kbd>y</kbd><kbd>u</kbd><kbd>b</kbd><kbd>n</kbd> {{ pick('y=西北 u=东北 b=西南 n=东南', 'y=NW, u=NE, b=SW, n=SE') }}</li>
-              <li><kbd>&lt;</kbd> / <kbd>&gt;</kbd> {{ pick('下层 / 上层（Shift+, 与 Shift+.）', 'Lower / upper floor (Shift+, / Shift+.)') }}</li>
-              <li>{{ pick('某方向已有出口时，按该方向键会沿出口移动游标。', 'If an exit exists, pressing its key walks along it.') }}</li>
-              <li>{{ pick('拖拽选中房间边缘/角的圆点到另一个房间可连线；拖到空白处直接建新房并连线。', 'Drag a dot on room edge/corner onto another room to link, or drop on blank space to create & connect.') }}</li>
-              <li>{{ pick('单击连线可插入新房间（双击直接插入）；拖拽房间本体移动位置。', 'Click a link to insert a room (double-click inserts immediately); drag room body to move.') }}</li>
-              <li><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd> {{ pick('撤销 / 重做 · PageUp/PageDown 切换楼层', 'Undo / Redo · PageUp/PageDown change floor') }}</li>
-            </ul>
+            <div class="mt-help-grid">
+              <div class="mt-help-group">
+                <h4>{{ pick('建房与移动', 'Build & Move') }}</h4>
+                <p><kbd>k</kbd><kbd>j</kbd><kbd>h</kbd><kbd>l</kbd> {{ pick('北 / 南 / 西 / 东（八向 hjklyubn）', 'North / South / West / East (hjklyubn)') }}</p>
+                <p><kbd>y</kbd><kbd>u</kbd><kbd>b</kbd><kbd>n</kbd> {{ pick('西北 / 东北 / 西南 / 东南', 'NW / NE / SW / SE') }}</p>
+                <p><kbd>&gt;</kbd> / <kbd>&lt;</kbd> {{ pick('建上层 / 下层房间并连线', 'Create upper / lower floor room') }}</p>
+                <p><kbd>[</kbd> / <kbd>]</kbd> {{ pick('在上下相邻的有房楼层间导航', 'Previous / next floor with rooms') }}</p>
+                <p><small>{{ pick('某方向已有出口时按 hjklyubn 会沿出口移动选中房间。', 'With an existing exit, hjklyubn follows it instead of building.') }}</small></p>
+              </div>
+              <div class="mt-help-group">
+                <h4>{{ pick('画布视野', 'Canvas View') }}</h4>
+                <p><kbd>方向键</kbd> / <kbd>WASD</kbd> {{ pick('平移画布（不移动选中房间）', 'Pan canvas (does not move selection)') }}</p>
+                <p><kbd>Shift/Alt</kbd>+<kbd>WASD</kbd> {{ pick('跳到最上/左/下/右的房间并选中', 'Jump to top/left/bottom/right-most room') }}</p>
+                <p><kbd>Space</kbd> {{ pick('以当前选中房间为中心居中', 'Center on selected room') }}</p>
+                <p><kbd>=</kbd> / <kbd>-</kbd> {{ pick('放大 / 缩小画布', 'Zoom in / out') }}</p>
+                <p><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd> {{ pick('撤销 / 重做', 'Undo / Redo') }}</p>
+              </div>
+              <div class="mt-help-group">
+                <h4>{{ pick('房间与笔记', 'Rooms & Notes') }}</h4>
+                <p><kbd>Enter</kbd> {{ pick('编辑选中房间名称', 'Edit selected room name') }}</p>
+                <p><kbd>'</kbd> {{ pick('追加一条新笔记（Ctrl+Enter 保存）', 'Add a note (Ctrl+Enter saves)') }}</p>
+                <p><kbd>g</kbd> {{ pick('模糊搜索并跳转到全局房间', 'Fuzzy-find & jump to any room') }}</p>
+                <p><kbd>Delete</kbd> / <kbd>Backspace</kbd> {{ pick('删除选中房间（弹确认提醒）', 'Delete room (with confirmation)') }}</p>
+                <p><kbd>?</kbd> {{ pick('打开 / 关闭本帮助', 'Open / close this guide') }}</p>
+              </div>
+              <div class="mt-help-group">
+                <h4>{{ pick('鼠标操作', 'Mouse') }}</h4>
+                <p>{{ pick('拖拽房间边缘/角的圆点到其他房间连线；拖到空白处建房并连线。', 'Drag edge/corner dots onto rooms to link, or drop on blank space to create & link.') }}</p>
+                <p>{{ pick('单击连线可插入新房间（双击直接插入）；拖拽房间本体移动位置。', 'Click a link to insert a room (double-click inserts); drag room body to move.') }}</p>
+                <p><small>{{ pick('跨层通道咽喉房会拦截删除以防断连；删除后会自动选中最近房间或切到最近有房层。', 'Cross-layer choke points are protected from deletion; focus moves to the nearest room or floor after deletion.') }}</small></p>
+              </div>
+            </div>
+            <p class="mt-help-note">{{ pick('提示：字母快捷键需在非中文输入法候选状态下使用（建议切英文输入法）；正在输入框打字或点击游戏画面时不会触发地图快捷键。', 'Tip: letter hotkeys require English input mode (not inside IME candidate composition); hotkeys are inactive while typing in inputs or playing in Parchment.') }}</p>
+          </div>
+
+          <!-- Delete confirm / cross-layer guard card (inside map canvas only) -->
+          <div v-if="confirmDelete && deletePlan" class="mt-pop-card mt-delete-card" data-testid="delete-confirm-card" @pointerdown.stop>
+            <template v-if="deletePlan.tier === 'blocked'">
+              <div class="mt-pop-title">⚠ {{ pick(`不能删除「${selectedRoom?.name || ''}」`, `Cannot delete "${selectedRoom?.name || ''}"`) }}</div>
+              <p class="mt-pop-desc">
+                {{ pick(
+                  `它连接了上层 ${deletePlan.upperCount} 个、下层 ${deletePlan.lowerCount} 个房间，是跨层通路咽喉：直接删除会让原本相连的上下层房间失去通路（例如「${deletePlan.sampleFromName}」将无法到达「${deletePlan.sampleToName}」）。`,
+                  `It links ${deletePlan.upperCount} upper and ${deletePlan.lowerCount} lower room(s) and acts as a cross-floor bridge: deleting it would disconnect previously reachable floors (e.g. "${deletePlan.sampleFromName}" could no longer reach "${deletePlan.sampleToName}").`
+                ) }}
+              </p>
+              <p class="mt-pop-hint">{{ pick('建议：先在下方「跨层出口」列表手动删掉部分 Up/Down 出口，再删除该房间。', 'Tip: manually remove some Up/Down exits below first, then delete this room.') }}</p>
+              <div class="mt-pop-actions">
+                <button type="button" class="if-btn if-btn-primary if-btn-sm" data-testid="locate-cross-exits" @click="jumpToCrossExits">{{ pick('定位跨层出口', 'Locate cross-layer exits') }}</button>
+                <button type="button" class="if-btn if-btn-secondary if-btn-sm" @click="closeDeleteConfirm">{{ pick('关闭 (Esc)', 'Close (Esc)') }}</button>
+              </div>
+            </template>
+            <template v-else>
+              <div class="mt-pop-title">{{ pick(`删除「${selectedRoom?.name || ''}」？`, `Delete "${selectedRoom?.name || ''}"?`) }}</div>
+              <p v-if="deletePlan.bridged" class="mt-pop-desc">
+                {{ pick(
+                  `将自动把上层「${deletePlan.bridgeUName}」与下层「${deletePlan.bridgeDName}」直接连通（${deletePlan.bridgeDirZh}）。`,
+                  `Upper room "${deletePlan.bridgeUName}" and lower room "${deletePlan.bridgeDName}" will be connected directly.`
+                ) }}
+              </p>
+              <p v-else class="mt-pop-desc">{{ pick('会一并清理相关连线；删除后可按 Ctrl+Z 撤销。', 'Related links will be removed. Ctrl+Z undoes it.') }}</p>
+              <div class="mt-pop-actions">
+                <button type="button" class="if-btn if-btn-primary if-btn-sm" data-testid="confirm-delete-btn" @click="executeConfirmedDelete">{{ pick('确认删除 (Enter)', 'Confirm (Enter)') }}</button>
+                <button type="button" class="if-btn if-btn-secondary if-btn-sm" @click="closeDeleteConfirm">{{ pick('取消 (Esc)', 'Cancel (Esc)') }}</button>
+              </div>
+            </template>
+          </div>
+
+          <!-- Goto palette (inside map canvas only) -->
+          <div v-if="gotoOpen" class="mt-pop-card mt-goto-card" data-testid="goto-palette" @pointerdown.stop>
+            <div class="mt-pop-title">{{ pick('跳转到房间（跨所有楼层模糊搜索）', 'Go to Room (fuzzy across all floors)') }}</div>
+            <input
+              ref="gotoInputRef"
+              v-model="gotoQuery"
+              class="mt-input goto-input"
+              type="text"
+              data-testid="goto-input"
+              :placeholder="pick('输入房间名或备注关键词… ↑↓ 选择，Enter 跳转', 'Type room name or note keyword… ↑↓ select, Enter jump')"
+            />
+            <div v-if="gotoResults.length" class="goto-list">
+              <button
+                v-for="(r, i) in gotoResults"
+                :key="r.id"
+                type="button"
+                class="goto-item"
+                :class="{ 'is-active': i === gotoActiveIdx }"
+                :data-room-id="r.id"
+                @mouseenter="gotoActiveIdx = i"
+                @click="jumpToGotoRoom(r)"
+              >
+                <span class="goto-layer if-mono">L{{ r.z }}</span>
+                <span class="goto-name">{{ r.name }}</span>
+              </button>
+            </div>
+            <p v-else class="mt-pop-hint">{{ pick('没有匹配的房间', 'No matching rooms') }}</p>
+          </div>
+
+          <!-- Append-note composer (inside map canvas only) -->
+          <div v-if="noteDraftOpen" class="mt-pop-card mt-note-card" data-testid="note-composer" @pointerdown.stop>
+            <div class="mt-pop-title">{{ pick(`为「${selectedRoom?.name || ''}」添加新笔记`, `Add note to "${selectedRoom?.name || ''}"`) }}</div>
+            <textarea
+              ref="noteInputRef"
+              v-model="noteDraft"
+              class="mt-input note-draft-input"
+              data-testid="note-draft-input"
+              rows="3"
+              :placeholder="pick('记录这里的谜题、物品、怪物或通道…', 'Puzzle, item, monster or passage notes…')"
+            ></textarea>
+            <div class="mt-pop-actions">
+              <button type="button" class="if-btn if-btn-primary if-btn-sm" data-testid="save-note-btn" @click="saveNoteDraft">{{ pick('保存 (Ctrl+Enter)', 'Save (Ctrl+Enter)') }}</button>
+              <button type="button" class="if-btn if-btn-secondary if-btn-sm" @click="cancelNoteDraft">{{ pick('取消 (Esc)', 'Cancel (Esc)') }}</button>
+              <span class="mt-pop-keyhint">{{ pick('Enter 换行', 'Enter for newline') }}</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1297,7 +1664,10 @@ defineExpose({ fitView, handleDirection })
             class="mt-input mt-room-name-edit"
             type="text"
             :aria-label="pick('房间名称', 'Room name')"
+            title="Enter / Esc 保存并返回画布"
             @focus="pushHistory"
+            @keydown.enter.prevent.stop="onRoomNameEditDone"
+            @keydown.esc.prevent.stop="onRoomNameEditDone"
             @dblclick.stop
           />
           <textarea
@@ -1308,8 +1678,8 @@ defineExpose({ fitView, handleDirection })
             @focus="pushHistory"
           ></textarea>
 
-          <div v-if="selectedRoom.exits.length" class="mt-exit-chips">
-            <span v-for="ex in selectedRoom.exits" :key="ex.direction + ex.targetRoomId" class="mt-exit-chip">
+          <div v-if="selectedRoom.exits.length" class="mt-exit-chips" :class="{ 'is-flash-cross': flashCrossExits }">
+            <span v-for="ex in selectedRoom.exits" :key="ex.direction + ex.targetRoomId" class="mt-exit-chip" :data-cross="doc.rooms.find(r => r.id === ex.targetRoomId && r.z !== selectedRoom!.z) ? '1' : '0'">
               <button type="button" class="mt-exit-go" :title="pick('选中目标房间', 'Select target room')" @click="jumpToExitTarget(ex.targetRoomId)">
                 {{ ex.direction }}
                 <span class="mt-exit-arrow">→</span>
@@ -1320,8 +1690,8 @@ defineExpose({ fitView, handleDirection })
           </div>
 
           <div class="mt-ins-actions">
-            <button type="button" class="if-btn if-btn-ghost if-btn-sm" :class="{ 'mt-danger-text': confirmDelete }" @click="askDeleteRoom">
-              {{ confirmDelete ? pick('确认删除？（可撤销）', 'Confirm delete? (undoable)') : pick('删除房间', 'Delete room') }}
+            <button type="button" class="if-btn if-btn-ghost if-btn-sm" :class="{ 'mt-danger-text': confirmDelete }" title="快捷键 Delete / Backspace" @click="askDeleteRoom">
+              {{ confirmDelete ? pick('关闭删除提示', 'Close delete prompt') : pick('删除房间', 'Delete room') }}
             </button>
           </div>
         </div>
@@ -1536,14 +1906,47 @@ defineExpose({ fitView, handleDirection })
 }
 
 .mt-help-card {
-  position: absolute; left: 10px; top: 10px; max-width: min(430px, calc(100% - 20px)); max-height: calc(100% - 56px);
+  position: absolute; left: 10px; top: 10px; width: min(680px, calc(100% - 20px)); max-height: calc(100% - 20px);
   overflow-y: auto; background: var(--if-surface); border: 1px solid var(--if-brand);
-  border-radius: 10px; padding: 12px 14px; box-shadow: var(--if-shadow); font-size: 12px; z-index: 4;
+  border-radius: 10px; padding: 12px 14px; box-shadow: var(--if-shadow); font-size: 12px; z-index: 6; user-select: text;
 }
-.mt-help-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; color: var(--if-text); }
+.mt-help-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; color: var(--if-text); }
 .mt-help-head button { background: none; border: 0; color: var(--if-muted); cursor: pointer; font-size: 13px; }
-.mt-help-card ul { margin: 0; padding-left: 18px; line-height: 1.75; color: var(--if-text-soft); }
-.mt-help-card kbd { font-family: var(--vp-font-family-mono); font-size: 10.5px; background: var(--if-bg); border: 1px solid var(--if-line-strong); border-radius: 4px; padding: 0 4px; margin-right: 2px; }
+.mt-help-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+.mt-help-group h4 { margin: 0 0 4px; font-size: 12px; color: var(--if-brand); font-weight: 700; }
+.mt-help-group p { margin: 3px 0; line-height: 1.5; color: var(--if-text-soft); }
+.mt-help-group small { color: var(--if-muted); line-height: 1.45; display: block; }
+.mt-help-note { margin: 9px 0 0; padding-top: 7px; border-top: 1px dashed var(--if-line); font-size: 11px; color: var(--if-muted); line-height: 1.5; }
+.mt-help-card kbd, .mt-help-group kbd { font-family: var(--vp-font-family-mono); font-size: 10.5px; background: var(--if-bg); border: 1px solid var(--if-line-strong); border-radius: 4px; padding: 0 4px; margin-right: 2px; white-space: nowrap; }
+
+.mt-pop-card {
+  position: absolute; left: 50%; top: 14px; transform: translateX(-50%);
+  width: min(440px, calc(100% - 20px)); background: var(--if-surface);
+  border: 1px solid var(--if-brand); border-radius: 11px; padding: 12px 14px;
+  box-shadow: var(--if-shadow); z-index: 7; user-select: text;
+}
+.mt-delete-card { border-color: var(--if-amber); }
+.mt-pop-title { font-weight: 700; font-size: 13.5px; color: var(--if-text); margin-bottom: 6px; }
+.mt-pop-desc { margin: 0 0 6px; font-size: 12px; color: var(--if-text-soft); line-height: 1.6; }
+.mt-pop-hint { margin: 0 0 8px; font-size: 11.5px; color: var(--if-muted); line-height: 1.5; }
+.mt-pop-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.mt-pop-keyhint { font-size: 11px; color: var(--if-muted); }
+.goto-input { width: 100%; margin-bottom: 6px; }
+.goto-list { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.goto-item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 7px; padding: 6px 8px; color: var(--if-text); cursor: pointer; font-size: 13px; }
+.goto-item.is-active { background: var(--if-brand-soft); border-color: var(--if-brand); }
+.goto-layer { font-size: 11px; color: var(--if-brand); background: var(--if-bg); border: 1px solid var(--if-line); border-radius: 4px; padding: 1px 5px; flex-shrink: 0; }
+.goto-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-note-card { top: auto; bottom: 52px; }
+.note-draft-input { width: 100%; resize: vertical; min-height: 70px; }
+.mt-exit-chips.is-flash-cross .mt-exit-chip[data-cross="1"] { border-color: var(--if-amber); box-shadow: 0 0 0 2px var(--if-amber-soft); background: var(--if-amber-soft); }
+
+@media (max-width: 720px) {
+  .mt-help-grid { grid-template-columns: 1fr; }
+  .mt-help-card { max-height: calc(100% - 12px); top: 6px; left: 6px; width: calc(100% - 12px); padding: 10px 12px; }
+  .mt-pop-card { top: 8px; width: calc(100% - 16px); padding: 10px 12px; }
+  .mt-note-card { bottom: 46px; top: auto; }
+}
 
 /* Side inspector */
 .mt-side { display: flex; flex-direction: column; min-width: 0; background: var(--if-surface); }

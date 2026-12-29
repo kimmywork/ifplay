@@ -387,6 +387,232 @@ export function removeRoomFromDoc(doc: MapDoc, roomId: string): MapDoc {
   return next
 }
 
+function reachableSet(rooms: MapRoom[], startId: string): Set<string> {
+  const seen = new Set<string>([startId])
+  const queue = [startId]
+  const adj = new Map<string, string[]>()
+  for (const r of rooms) adj.set(r.id, r.exits.map((e) => e.targetRoomId).filter((id) => id !== r.id))
+  while (queue.length) {
+    const cur = queue.shift()!
+    for (const next of adj.get(cur) || []) {
+      if (!seen.has(next)) { seen.add(next); queue.push(next) }
+    }
+  }
+  return seen
+}
+
+/**
+ * Find cross-layer reachability pairs (s -> b) that existed in `before` and are lost in `after`,
+ * where R was deleted. Only immediate predecessors of R in `before` need BFS roots:
+ * any simple path broken by removing R passes through R from some predecessor s, and s->b was reachable via R.
+ */
+function brokenCrossReachPairs(before: MapRoom[], after: MapRoom[], deletedId: string) {
+  const byIdAfter = new Set(after.map((r) => r.id))
+  const preds = new Set<string>()
+  for (const r of before) {
+    if (r.id === deletedId) continue
+    if (r.exits.some((e) => e.targetRoomId === deletedId)) preds.add(r.id)
+  }
+  const broken: { fromName: string; toName: string }[] = []
+  const beforeById = new Map(before.map((r) => [r.id, r]))
+  const rDeleted = beforeById.get(deletedId)
+  for (const pid of preds) {
+    if (!byIdAfter.has(pid)) continue
+    const afterSet = reachableSet(after, pid)
+    const beforeSet = reachableSet(before, pid)
+    const pRoom = beforeById.get(pid)!
+    for (const b of after) {
+      if (b.id === pid) continue
+      if (b.z === pRoom.z && (!rDeleted || b.z === rDeleted.z)) continue // purely same-layer pair
+      if (beforeSet.has(b.id) && !afterSet.has(b.id)) {
+        broken.push({ fromName: pRoom.name, toName: b.name })
+      }
+    }
+  }
+  return broken
+}
+
+export interface DeletionOutcome {
+  removed: boolean
+  bridged: boolean
+  tier: 'plain' | 'bridge-1to1' | 'blocked'
+  upperCount: number
+  lowerCount: number
+  brokenCount: number
+  sampleFromName: string
+  sampleToName: string
+  bridgeUName?: string
+  bridgeDName?: string
+  bridgeDirZh?: string
+  nextSelectedId: string | null
+  changedLayer: boolean
+  nextDoc: MapDoc
+}
+
+/** Compute the nearest-room / nearest-occupied-layer selection after removing a room. */
+function pickAfterDelete(rooms: MapRoom[], viewLayer: number, dx: number, dy: number, dz: number): { z: number; id: string | null } {
+  const onLayer = rooms.filter((r) => r.z === viewLayer)
+  if (onLayer.length) {
+    let best = onLayer[0]
+    let bd = Infinity
+    for (const r of onLayer) {
+      const d = Math.hypot(r.x - dx, r.y - dy)
+      if (d < bd) { bd = d; best = r }
+    }
+    return { z: viewLayer, id: best.id }
+  }
+  if (!rooms.length) return { z: viewLayer, id: null }
+  let best = rooms[0]
+  let bestLz = Infinity, bestPd = Infinity
+  for (const r of rooms) {
+    const lz = Math.abs(r.z - dz)
+    const pd = Math.hypot(r.x - dx, r.y - dy)
+    if (lz < bestLz || (lz === bestLz && pd < bestPd)) { bestLz = lz; bestPd = pd; best = r }
+  }
+  return { z: best.z, id: best.id }
+}
+
+/**
+ * Analyze (and prepare) room deletion with cross-layer protection:
+ * - A (plain): removing R breaks no cross-layer reachability among surviving rooms -> delete cleanly.
+ * - B (bridge-1to1): R touches exactly 1 upper room and 1 lower room, 1x1 bridge u<->d restores reachability
+ *   without clobbering unrelated exits -> delete and auto-connect u--Down-->d (reciprocal Up when both sides bidirectional).
+ * - C (blocked): otherwise, when removal cuts cross-layer connectivity -> do NOT delete; report diagnostics.
+ */
+export function planRoomDeletion(doc: MapDoc, roomId: string): DeletionOutcome {
+  const target = findRoom(doc, roomId)
+  if (!target) {
+    return { removed: false, bridged: false, tier: 'plain', upperCount: 0, lowerCount: 0, brokenCount: 0, sampleFromName: '', sampleToName: '', nextSelectedId: doc.rooms[0]?.id ?? null, changedLayer: false, nextDoc: doc }
+  }
+  const crossSet = new Set<string>()
+  const addCross = (id: string) => {
+    const r = findRoom(doc, id)
+    if (r && r.z !== target.z) crossSet.add(id)
+  }
+  for (const e of target.exits) addCross(e.targetRoomId)
+  for (const r of doc.rooms) {
+    if (r.id !== target.id && r.exits.some((e) => e.targetRoomId === target.id)) addCross(r.id)
+  }
+  const crossRooms = Array.from(crossSet).map((id) => findRoom(doc, id)!).filter(Boolean)
+  const upperCount = crossRooms.filter((r) => r.z > target.z).length
+  const lowerCount = crossRooms.filter((r) => r.z < target.z).length
+
+  const plainRemoved = removeRoomFromDoc(doc, roomId)
+  const broken = brokenCrossReachPairs(doc.rooms, plainRemoved.rooms, roomId)
+
+  const makeOutcome = (partial: Partial<DeletionOutcome> & Pick<DeletionOutcome, 'removed' | 'tier' | 'nextDoc'>): DeletionOutcome => {
+    const nextDoc = partial.nextDoc
+    const sel = partial.removed ? pickAfterDelete(nextDoc.rooms, doc.viewLayer, target.x, target.y, target.z) : { z: doc.viewLayer, id: roomId }
+    if (partial.removed) { nextDoc.viewLayer = sel.z; nextDoc.updatedAt = Date.now() }
+    return {
+      removed: partial.removed,
+      bridged: partial.bridged ?? false,
+      tier: partial.tier,
+      upperCount, lowerCount,
+      brokenCount: partial.brokenCount ?? broken.length,
+      sampleFromName: broken[0]?.fromName || '',
+      sampleToName: broken[0]?.toName || '',
+      bridgeUName: partial.bridgeUName,
+      bridgeDName: partial.bridgeDName,
+      bridgeDirZh: partial.bridgeDirZh,
+      nextSelectedId: sel.id,
+      changedLayer: partial.removed ? sel.z !== doc.viewLayer : false,
+      nextDoc
+    }
+  }
+
+  if (!broken.length) return makeOutcome({ removed: true, tier: 'plain', nextDoc: plainRemoved })
+
+  // Try strict 1x1 bridge using all adjacent upper/lower cross-layer neighbors of R (both in- and out-edges).
+  const uOutIds = crossRooms.filter((r) => r.z > target.z).map((r) => r.id)
+  const dOutIds = crossRooms.filter((r) => r.z < target.z).map((r) => r.id)
+  if (uOutIds.length === 1 && dOutIds.length === 1) {
+    const uId = uOutIds[0], dId = dOutIds[0]
+    const uBefore = findRoom(doc, uId)!, dBefore = findRoom(doc, dId)!
+    const uBidir = uBefore.exits.some((e) => e.targetRoomId === target.id) && target.exits.some((e) => e.targetRoomId === uId)
+    const dBidir = dBefore.exits.some((e) => e.targetRoomId === target.id) && target.exits.some((e) => e.targetRoomId === dId)
+    const bidir = uBidir && dBidir
+    // Avoid clobbering an existing unrelated exit in the target slot.
+    const uInRemoved = plainRemoved.rooms.find((r) => r.id === uId)!
+    const dInRemoved = plainRemoved.rooms.find((r) => r.id === dId)!
+    const slotU = getExitForDir(uInRemoved, 'down')
+    const slotD = bidir ? getExitForDir(dInRemoved, 'up') : undefined
+    if ((!slotU || slotU.targetRoomId === dId) && (!slotD || slotD.targetRoomId === uId)) {
+      const bridgedDoc = cloneDoc(plainRemoved)
+      connectRooms(bridgedDoc, uId, dId, 'down', bidir)
+      const stillBroken = brokenCrossReachPairs(doc.rooms, bridgedDoc.rooms, roomId)
+      if (!stillBroken.length) {
+        return makeOutcome({
+          removed: true, bridged: true, tier: 'bridge-1to1', nextDoc: bridgedDoc,
+          bridgeUName: uBefore.name, bridgeDName: dBefore.name,
+          bridgeDirZh: bidir ? '上下双向互通' : '单向向下连通'
+        })
+      }
+    }
+  }
+
+  return makeOutcome({ removed: false, tier: 'blocked', nextDoc: doc })
+}
+
+/** Adjacent layer (strictly above when delta>0, below when delta<0) that actually has rooms; null if none. */
+export function nextOccupiedLayer(rooms: MapRoom[], currentZ: number, delta: number): number | null {
+  const zs = Array.from(new Set(rooms.map((r) => r.z))).sort((a, b) => a - b)
+  if (delta > 0) return zs.find((z) => z > currentZ) ?? null
+  if (delta < 0) {
+    const below = zs.filter((z) => z < currentZ)
+    return below.length ? below[below.length - 1] : null
+  }
+  return null
+}
+
+/** Jump to the top/left/bottom/right-most room on a layer (min y / min x / max y / max x); tie-break nearest to current selection. */
+export function pickExtremalRoom(rooms: MapRoom[], side: 'top' | 'left' | 'bottom' | 'right', anchorId: string | null): MapRoom | null {
+  if (!rooms.length) return null
+  const key = (r: MapRoom) => side === 'top' ? r.y : side === 'bottom' ? -r.y : side === 'left' ? r.x : -r.x
+  const anchor = anchorId ? rooms.find((r) => r.id === anchorId) : undefined
+  let best = rooms[0], bestV = key(rooms[0]), bestD = Infinity
+  for (const r of rooms) {
+    const v = key(r)
+    const d = anchor ? Math.hypot(r.x - anchor.x, r.y - anchor.y) : 0
+    if (v < bestV - 1e-6 || (Math.abs(v - bestV) < 1e-6 && d < bestD)) { bestV = v; best = r; bestD = d }
+  }
+  return best
+}
+
+/** Substring-first fuzzy match over room names (primary) and notes (secondary) across all floors. */
+export function fuzzyFilterRooms(rooms: MapRoom[], query: string): MapRoom[] {
+  const q = (query || '').trim().toLowerCase()
+  if (!q) return [...rooms].sort((a, b) => a.z - b.z || a.name.localeCompare(b.name))
+  const scoreText = (text: string, base: number): number => {
+    const t = text.toLowerCase()
+    if (t === q) return base + 1000
+    if (t.startsWith(q)) return base + 600
+    const idx = t.indexOf(q)
+    if (idx >= 0) return base + 450 - Math.min(idx, 80)
+    // Subsequence match with contiguity bonus
+    let qi = 0, streak = 0, bonus = 0, firstPos = -1
+    for (let ti = 0; ti < t.length && qi < q.length; ti++) {
+      if (t[ti] === q[qi]) {
+        if (qi === 0) firstPos = ti
+        streak++
+        bonus += streak * 6
+        qi++
+      } else {
+        streak = 0
+      }
+    }
+    if (qi === q.length) return base + 120 + bonus - Math.min(firstPos, 60)
+    return 0
+  }
+  const scored: { r: MapRoom; s: number }[] = []
+  for (const r of rooms) {
+    const s = scoreText(r.name, 100) || (r.notes ? scoreText(r.notes, 20) : 0)
+    if (s > 0) scored.push({ r, s })
+  }
+  scored.sort((a, b) => b.s - a.s || a.r.z - b.r.z)
+  return scored.map((x) => x.r)
+}
+
 export interface VisualEdge {
   key: string
   sourceId: string
